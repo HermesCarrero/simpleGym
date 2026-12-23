@@ -55,6 +55,12 @@ const MIGRACIONES = [
     valor TEXT NOT NULL
   );
   `,
+  // Descanso de cada usuario, en ms desde 1970. descanso_fin NULL = sin descanso.
+  `
+  ALTER TABLE usuario ADD COLUMN descanso_inicio INTEGER;
+  ALTER TABLE usuario ADD COLUMN descanso_fin INTEGER;
+  ALTER TABLE usuario ADD COLUMN descanso_ejercicio TEXT;
+  `,
 ];
 
 export async function migrar(db: SQLiteDatabase): Promise<void> {
