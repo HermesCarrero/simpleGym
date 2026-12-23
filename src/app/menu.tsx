@@ -152,7 +152,7 @@ export default function Menu() {
           <Fila
             icono="usuarios"
             titulo="Cambiar de usuario"
-            onPress={() => ejecutar(() => router.replace('/usuarios'))}
+            onPress={() => ejecutar(() => router.navigate('/usuarios'))}
           />
         </View>
       </ScrollView>

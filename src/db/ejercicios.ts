@@ -2,6 +2,8 @@ import { enCola, marcarCambio } from './conexion';
 import { limpiarNombre, normalizarNombre } from './normalizar';
 
 export type Ejercicio = { id: string; nombre: string };
+// enUso: está en algún entrenamiento, guardado o en curso.
+export type FichaEjercicio = Ejercicio & { enUso: boolean };
 export type ResultadoNombreEjercicio = { ok: true } | { ok: false; error: 'vacio' | 'repetido' };
 
 export function listarEjercicios(usuarioId: string): Promise<Ejercicio[]> {
@@ -13,13 +15,34 @@ export function listarEjercicios(usuarioId: string): Promise<Ejercicio[]> {
   );
 }
 
-export function obtenerEjercicio(usuarioId: string, id: string): Promise<Ejercicio | null> {
-  return enCola((db) =>
-    db.getFirstAsync<Ejercicio>(
-      'SELECT id, nombre FROM ejercicio WHERE id = ? AND usuario_id = ?',
+export function obtenerEjercicio(usuarioId: string, id: string): Promise<FichaEjercicio | null> {
+  return enCola(async (db) => {
+    const fila = await db.getFirstAsync<Ejercicio & { enUso: number }>(
+      `SELECT id, nombre,
+         EXISTS (SELECT 1 FROM entrenamiento_ejercicio WHERE ejercicio_id = ejercicio.id) AS enUso
+       FROM ejercicio WHERE id = ? AND usuario_id = ?`,
       id,
       usuarioId
-    )
+    );
+    return fila && { ...fila, enUso: fila.enUso === 1 };
+  });
+}
+
+// Solo si no está en ningún entrenamiento: así no se pierden marcas.
+export function borrarEjercicio(usuarioId: string, id: string): Promise<void> {
+  return enCola((db) =>
+    db.withTransactionAsync(async () => {
+      const { changes } = await db.runAsync(
+        `DELETE FROM ejercicio WHERE id = ? AND usuario_id = ?
+         AND NOT EXISTS (SELECT 1 FROM entrenamiento_ejercicio WHERE ejercicio_id = ejercicio.id)`,
+        id,
+        usuarioId
+      );
+      if (changes === 0) {
+        throw new Error('El ejercicio no existe o está en algún entrenamiento.');
+      }
+      await marcarCambio(db, usuarioId);
+    })
   );
 }
 

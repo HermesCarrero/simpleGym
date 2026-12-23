@@ -5,9 +5,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Boton } from '../../components/Boton';
 import { Cabecera } from '../../components/Cabecera';
+import { DialogoConfirmacion } from '../../components/DialogoConfirmacion';
 import { EstadoCarga } from '../../components/EstadoCarga';
 import { useCarga } from '../../components/useCarga';
-import { cambiarNombreEjercicio, obtenerEjercicio, obtenerUltimoUsuario } from '../../db';
+import {
+  borrarEjercicio,
+  cambiarNombreEjercicio,
+  obtenerEjercicio,
+  obtenerUltimoUsuario,
+} from '../../db';
 import { colores, coloresUsuario, fuentes, medidas, tamanos } from '../../theme';
 
 const erroresNombre = {
@@ -26,6 +32,8 @@ export default function FichaEjercicio() {
   // Sin definir: no se está editando.
   const [nombre, setNombre] = useState<string>();
   const [errorNombre, setErrorNombre] = useState<string>();
+  const [confirmando, setConfirmando] = useState(false);
+  const [falloBorrar, setFalloBorrar] = useState(false);
   const ocupado = useRef(false);
 
   if (datos === null) return <Redirect href="/usuarios" />;
@@ -66,6 +74,20 @@ export default function FichaEjercicio() {
     ocupado.current = false;
   };
 
+  const borrar = async () => {
+    setConfirmando(false);
+    if (ocupado.current) return;
+    ocupado.current = true;
+    setFalloBorrar(false);
+    try {
+      await borrarEjercicio(usuario.id, ejercicio.id);
+      router.back();
+    } catch {
+      setFalloBorrar(true);
+      ocupado.current = false;
+    }
+  };
+
   return (
     <View style={styles.pantalla}>
       <Cabecera
@@ -81,7 +103,24 @@ export default function FichaEjercicio() {
           keyboardShouldPersistTaps="handled"
         >
           {nombre === undefined ? (
-            <Text style={styles.texto}>Aquí verás sus marcas cuando guardes entrenamientos.</Text>
+            ejercicio.enUso ? (
+              <Text style={styles.texto}>Aquí verás sus marcas cuando guardes entrenamientos.</Text>
+            ) : (
+              <>
+                <Text style={styles.texto}>No está en ningún entrenamiento.</Text>
+                {falloBorrar && (
+                  <Text accessibilityRole="alert" style={styles.error}>
+                    No se ha podido borrar. Inténtalo de nuevo.
+                  </Text>
+                )}
+                <Boton
+                  texto="Borrar ejercicio"
+                  variante="contorno"
+                  icono="papelera"
+                  onPress={() => setConfirmando(true)}
+                />
+              </>
+            )
           ) : (
             <>
               <View style={styles.grupo}>
@@ -113,6 +152,15 @@ export default function FichaEjercicio() {
           )}
         </ScrollView>
       </KeyboardAvoidingView>
+      <DialogoConfirmacion
+        visible={confirmando}
+        titulo={`¿Borrar ${ejercicio.nombre}?`}
+        textoConfirmar="Borrar ejercicio"
+        onConfirmar={borrar}
+        onCancelar={() => setConfirmando(false)}
+      >
+        <Text style={styles.texto}>Dejará de aparecer en tu lista. No se puede deshacer.</Text>
+      </DialogoConfirmacion>
     </View>
   );
 }
