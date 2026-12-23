@@ -3,6 +3,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { enCola, marcarCambio, quitarDescanso } from './conexion';
 import { limpiarNombre, normalizarNombre } from './normalizar';
+import type { Ejercicio } from './ejercicios';
 import type { Usuario } from './usuarios';
 
 export type Serie = {
@@ -11,8 +12,8 @@ export type Serie = {
   repeticiones: number | null;
   peso: number | null;
 };
-// id: el de entrenamiento_ejercicio, no el del ejercicio registrado.
-export type EjercicioEnCurso = { id: string; nombre: string; series: Serie[] };
+// id: el de entrenamiento_ejercicio; registradoId: el del ejercicio registrado.
+export type EjercicioEnCurso = { id: string; registradoId: string; nombre: string; series: Serie[] };
 // inicio: hora local 'YYYY-MM-DDTHH:mm:ss', sin zona.
 export type EntrenamientoEnCurso = { id: string; inicio: string; ejercicios: EjercicioEnCurso[] };
 export type ResumenGuardado = { id: string; inicio: string; ejercicios: string[]; series: number };
@@ -24,6 +25,19 @@ export type EntrenamientoGuardado = {
 };
 // id: el del entrenamiento guardado.
 export type Marca = { id: string; inicio: string; series: Serie[] };
+// Lo que va en el archivo exportado. El orden de los ejercicios es su posición en la lista.
+export type Exportacion = {
+  app: 'simpleGym';
+  version: 1;
+  usuario: Usuario & { descansoSegundos: number; ultimoCambio: string };
+  ejercicios: Ejercicio[];
+  entrenamientos: {
+    id: string;
+    inicio: string;
+    descansoSegundos: number;
+    ejercicios: { id: string; ejercicioId: string; series: Serie[] }[];
+  }[];
+};
 export type CambioSerie = { repeticiones: number | null } | { peso: number | null };
 export type ResultadoEjercicio = { ok: true } | { ok: false; error: 'vacio' | 'yaEsta' };
 
@@ -37,6 +51,7 @@ type Fila = {
   inicio: string;
   descansoSegundos: number | null;
   ejercicioId: string | null;
+  registradoId: string;
   nombre: string;
   serieId: string | null;
   numero: number;
@@ -48,7 +63,7 @@ type Fila = {
 async function leerEntrenamientos(db: SQLiteDatabase, condicion: string, ...parametros: string[]) {
   const filas = await db.getAllAsync<Fila>(
     `SELECT e.id AS entrenamientoId, e.inicio, e.descanso_segundos AS descansoSegundos,
-            ee.id AS ejercicioId, ej.nombre, s.id AS serieId, s.numero, s.repeticiones, s.peso
+            ee.id AS ejercicioId, ee.ejercicio_id AS registradoId, ej.nombre, s.id AS serieId, s.numero, s.repeticiones, s.peso
      FROM entrenamiento e
      LEFT JOIN entrenamiento_ejercicio ee ON ee.entrenamiento_id = e.id
      LEFT JOIN ejercicio ej ON ej.id = ee.ejercicio_id
@@ -65,13 +80,13 @@ async function leerEntrenamientos(db: SQLiteDatabase, condicion: string, ...para
       entrenamiento = { id, inicio, descansoSegundos, ejercicios: [] };
       entrenamientos.push(entrenamiento);
     }
-    const { ejercicioId, nombre, serieId, numero, repeticiones, peso } = fila;
+    const { ejercicioId, registradoId, nombre, serieId, numero, repeticiones, peso } = fila;
     if (ejercicioId === null) {
       continue;
     }
     let ejercicio = entrenamiento.ejercicios.at(-1);
     if (ejercicio?.id !== ejercicioId) {
-      ejercicio = { id: ejercicioId, nombre, series: [] };
+      ejercicio = { id: ejercicioId, registradoId, nombre, series: [] };
       entrenamiento.ejercicios.push(ejercicio);
     }
     if (serieId !== null) {
@@ -125,6 +140,47 @@ export function obtenerGuardado(
     );
     // Todo guardado tiene su descanso.
     return (guardado as EntrenamientoGuardado | undefined) ?? null;
+  });
+}
+
+// Solo los datos guardados de este usuario. Los campos se eligen uno a uno: nada más llega al archivo.
+export function leerExportacion(usuarioId: string): Promise<Exportacion> {
+  return enCola(async (db) => {
+    const usuario = await db.getFirstAsync<Exportacion['usuario']>(
+      `SELECT id, nombre, color, descanso_segundos AS descansoSegundos,
+              ultimo_cambio AS ultimoCambio
+       FROM usuario WHERE id = ?`,
+      usuarioId
+    );
+    if (!usuario) {
+      throw new Error('El usuario no existe.');
+    }
+    const ejercicios = await db.getAllAsync<Ejercicio>(
+      'SELECT id, nombre FROM ejercicio WHERE usuario_id = ? ORDER BY nombre_normalizado',
+      usuarioId
+    );
+    const guardados = await leerEntrenamientos(
+      db,
+      "e.usuario_id = ? AND e.estado = 'guardado'",
+      usuarioId
+    );
+    return {
+      app: 'simpleGym',
+      version: 1,
+      usuario,
+      ejercicios,
+      entrenamientos: guardados.map((entrenamiento) => ({
+        id: entrenamiento.id,
+        inicio: entrenamiento.inicio,
+        // Todo guardado tiene su descanso.
+        descansoSegundos: entrenamiento.descansoSegundos!,
+        ejercicios: entrenamiento.ejercicios.map(({ id, registradoId, series }) => ({
+          id,
+          ejercicioId: registradoId,
+          series,
+        })),
+      })),
+    };
   });
 }
 
