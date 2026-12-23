@@ -1,3 +1,4 @@
+import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -16,6 +17,7 @@ export function Cabecera({ color, titulo, subtitulo, nombreUsuario, onAtras }: P
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.banda, { backgroundColor: color, paddingTop: insets.top + 8 }]}>
+      <StatusBar style="light" />
       {(onAtras || nombreUsuario) && (
         <View style={styles.fila}>
           {onAtras && (
