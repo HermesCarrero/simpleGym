@@ -1,0 +1,15 @@
+// Texto de un campo a número. undefined: pulsación no válida; null: campo vacío.
+
+export function leerRepeticiones(texto: string): number | null | undefined {
+  if (!/^\d{0,3}$/.test(texto)) return undefined;
+  return texto === '' ? null : Number(texto);
+}
+
+export function leerPeso(texto: string): number | null | undefined {
+  if (!/^\d{0,4}([.,]\d{0,2})?$/.test(texto)) return undefined;
+  return /\d/.test(texto) ? Number(texto.replace(',', '.')) : null;
+}
+
+export function mostrarNumero(numero: number | null): string {
+  return numero === null ? '' : String(numero).replace('.', ',');
+}

@@ -48,6 +48,9 @@ export const tamanos = {
   boton: 18,
   texto: 16,
   nota: 15,
+  cifra: 26,
+  pestana: 17,
+  columna: 14,
 };
 
 export const medidas = {
@@ -62,4 +65,7 @@ export const medidas = {
   botonContinuar: 64,
   fila: 76,
   iconoFila: 26,
+  radioCampo: 6,
+  separacionPestanas: 6,
+  columnaSerie: 40,
 };
