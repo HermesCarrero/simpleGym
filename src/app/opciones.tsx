@@ -1,0 +1,153 @@
+import { Redirect, router } from 'expo-router';
+import { useRef, useState } from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { Boton } from '../components/Boton';
+import { Cabecera } from '../components/Cabecera';
+import { DuracionDescanso, type DuracionDescansoRef } from '../components/DuracionDescanso';
+import { EstadoCarga } from '../components/EstadoCarga';
+import { ImportarDatos } from '../components/ImportarDatos';
+import { useCarga } from '../components/useCarga';
+import { obtenerDuracionDescanso, obtenerUltimoUsuario } from '../db';
+import { compartirDatos, guardarEnMovil } from '../lib/exportar';
+import { colores, coloresUsuario, fuentes, medidas, tamanos } from '../theme';
+
+// Sube con cada importación, para que la rueda se vuelva a montar con lo importado.
+let importaciones = 0;
+
+async function leerOpciones() {
+  const usuario = await obtenerUltimoUsuario();
+  if (!usuario) return null;
+  const segundos = await obtenerDuracionDescanso(usuario.id);
+  return { usuario, segundos, version: importaciones };
+}
+
+export default function Opciones() {
+  const insets = useSafeAreaInsets();
+  const { datos, error, reintentar } = useCarga(leerOpciones);
+  const [fallo, setFallo] = useState<string>();
+  const [guardado, setGuardado] = useState(false);
+  const duracion = useRef<DuracionDescansoRef>(null);
+  const ocupado = useRef(false);
+
+  if (datos === null) return <Redirect href="/usuarios" />;
+  if (datos === undefined || error) {
+    return <EstadoCarga error={error} onReintentar={reintentar} />;
+  }
+  const { usuario, segundos, version } = datos;
+
+  const exportar = async (tarea: () => Promise<void>, mensaje: string) => {
+    if (ocupado.current) return;
+    ocupado.current = true;
+    setFallo(undefined);
+    setGuardado(false);
+    try {
+      duracion.current?.guardarPendiente();
+      await tarea();
+    } catch {
+      setFallo(mensaje);
+    } finally {
+      ocupado.current = false;
+    }
+  };
+
+  return (
+    <View style={styles.pantalla}>
+      <Cabecera
+        color={coloresUsuario[usuario.color]}
+        titulo="Opciones"
+        nombreUsuario={usuario.nombre}
+        onAtras={() => router.back()}
+      />
+      <ScrollView
+        contentContainerStyle={[
+          styles.contenido,
+          { paddingBottom: insets.bottom + medidas.margen },
+        ]}
+      >
+        <DuracionDescanso
+          key={`${usuario.id}-${version}`}
+          ref={duracion}
+          usuario={usuario}
+          inicial={segundos}
+        />
+        <View style={styles.separador} />
+        <View style={styles.seccion}>
+          <Text accessibilityRole="header" style={styles.titulo}>
+            Exportar datos
+          </Text>
+          <Text style={styles.texto}>
+            Crea un archivo con los datos de {usuario.nombre} para guardarlo o pasarlo a otro
+            móvil. No incluye el entrenamiento en curso.
+          </Text>
+          <Text style={styles.texto}>
+            El archivo no va cifrado: quien lo tenga puede leer los datos.
+          </Text>
+          {fallo && (
+            <Text accessibilityRole="alert" style={styles.error}>
+              {fallo}
+            </Text>
+          )}
+          {guardado && (
+            <Text accessibilityRole="alert" style={styles.hecho}>
+              Archivo guardado en la carpeta elegida.
+            </Text>
+          )}
+          <Boton
+            texto="Guardar en el móvil"
+            variante="contorno"
+            icono="importar"
+            onPress={() =>
+              exportar(
+                async () => setGuardado(await guardarEnMovil(usuario.id)),
+                'No se ha podido guardar el archivo. Inténtalo de nuevo.'
+              )
+            }
+          />
+          <Boton
+            texto="Compartir"
+            variante="contorno"
+            icono="exportar"
+            onPress={() =>
+              exportar(
+                () => compartirDatos(usuario.id),
+                'No se han podido exportar los datos. Inténtalo de nuevo.'
+              )
+            }
+          />
+        </View>
+        <View style={styles.separador} />
+        <View style={styles.seccion}>
+          <Text accessibilityRole="header" style={styles.titulo}>
+            Importar datos
+          </Text>
+          <Text style={styles.texto}>Abre un archivo creado con simpleGym.</Text>
+          <ImportarDatos
+            texto="Importar"
+            antes={() => duracion.current?.guardarPendiente()}
+            onImportado={() => {
+              importaciones += 1;
+              reintentar();
+            }}
+          />
+        </View>
+      </ScrollView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  pantalla: { flex: 1, backgroundColor: colores.fondo },
+  contenido: { padding: medidas.margen },
+  separador: { height: 1, backgroundColor: colores.linea, marginVertical: 22 },
+  seccion: { gap: 16 },
+  titulo: {
+    color: colores.tinta,
+    fontFamily: fuentes.tituloFuerte,
+    fontSize: tamanos.tituloSeccion,
+  },
+  texto: { color: colores.textoSuave, fontFamily: fuentes.texto, fontSize: tamanos.texto },
+  hecho: { color: colores.tinta, fontFamily: fuentes.texto, fontSize: tamanos.texto },
+  error: { color: colores.error, fontFamily: fuentes.textoMedio, fontSize: tamanos.texto },
+});
