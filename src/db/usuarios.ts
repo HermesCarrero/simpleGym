@@ -5,14 +5,21 @@ import { enCola } from './conexion';
 import { limpiarNombre, normalizarNombre } from './normalizar';
 
 export type Usuario = { id: string; nombre: string; color: ColorUsuario };
+// ultimoGuardado: inicio de su último entrenamiento guardado.
+export type UsuarioConUltimo = Usuario & { ultimoGuardado: string | null };
 export type DatosUsuario = { nombre: string; color: ColorUsuario };
 export type ResultadoUsuario =
   | { ok: true; usuario: Usuario }
   | { ok: false; error: 'vacio' | 'repetido' };
 
-export function listarUsuarios(): Promise<Usuario[]> {
+export function listarUsuarios(): Promise<UsuarioConUltimo[]> {
   return enCola((db) =>
-    db.getAllAsync<Usuario>('SELECT id, nombre, color FROM usuario ORDER BY nombre_normalizado')
+    db.getAllAsync<UsuarioConUltimo>(
+      `SELECT id, nombre, color,
+         (SELECT MAX(inicio) FROM entrenamiento
+          WHERE usuario_id = usuario.id AND estado = 'guardado') AS ultimoGuardado
+       FROM usuario ORDER BY nombre_normalizado`
+    )
   );
 }
 

@@ -16,9 +16,11 @@ import {
   anadirSerie,
   borrarSerie,
   elegirUsuario,
+  guardarEntrenamiento,
   guardarSerie,
   listarUsuariosEnCurso,
   obtenerEntrenamientoEnCurso,
+  obtenerUltimasVeces,
   obtenerUltimoUsuario,
   quitarEjercicio,
   type CambioSerie,
@@ -30,41 +32,62 @@ import { colores, coloresUsuario, fuentes, medidas, tamanos } from '../theme';
 async function leerEntrenamiento() {
   const usuario = await obtenerUltimoUsuario();
   if (!usuario) return null;
-  const [entrenamiento, usuarios] = await Promise.all([
+  const [entrenamiento, usuarios, ultimasVeces] = await Promise.all([
     obtenerEntrenamientoEnCurso(usuario.id),
     listarUsuariosEnCurso(),
+    // Es solo una referencia: si falla, se entrena sin ella.
+    obtenerUltimasVeces(usuario.id).catch(() => null),
   ]);
-  return { usuario, entrenamiento, usuarios };
+  return { usuario, entrenamiento, usuarios, ultimasVeces };
 }
 
 /** Cambio de una serie que no se ha podido guardar. */
 type Pendiente = { usuarioId: string; serieId: string; cambio: CambioSerie };
+
+type AGuardar = {
+  usuarioId: string;
+  id: string;
+  conDatos: { id: string; nombre: string; series: number }[];
+  sinDatos: { id: string; nombre: string }[];
+};
+
+const tieneDatos = (serie: Serie) => serie.repeticiones !== null || serie.peso !== null;
 
 export default function Entrenamiento() {
   const insets = useSafeAreaInsets();
   const { datos, error, reintentar } = useCarga(leerEntrenamiento);
   const [fallo, setFallo] = useState<string>();
   const [pendientes, setPendientes] = useState<Record<string, Pendiente>>({});
+  // Al día aunque no se haya vuelto a pintar: lo consulta el guardado del entrenamiento.
+  const sinEscribir = useRef<Record<string, Pendiente>>({});
+  const [aGuardar, setAGuardar] = useState<AGuardar>();
   const [quitando, setQuitando] = useState<{ usuarioId: string; ejercicio: EjercicioEnCurso }>();
   const ocupado = useRef(false);
 
   if (datos === null) return <Redirect href="/usuarios" />;
   if (datos === undefined) return <EstadoCarga error={error} onReintentar={reintentar} />;
-  const { usuario, entrenamiento, usuarios } = datos;
+  const { usuario, entrenamiento, usuarios, ultimasVeces } = datos;
   if (entrenamiento === null) return <Redirect href="/menu" />;
+
+  const cambiarPendientes = (
+    cambiar: (antes: Record<string, Pendiente>) => Record<string, Pendiente>
+  ) => {
+    sinEscribir.current = cambiar(sinEscribir.current);
+    setPendientes(sinEscribir.current);
+  };
 
   const guardar = (pendiente: Pendiente) => {
     const { usuarioId, serieId, cambio } = pendiente;
     const clave = `${serieId} ${Object.keys(cambio)[0]}`;
     guardarSerie(usuarioId, serieId, cambio).then(
       () =>
-        setPendientes((antes) => {
+        cambiarPendientes((antes) => {
           if (!(clave in antes)) return antes;
           const despues = { ...antes };
           delete despues[clave];
           return despues;
         }),
-      () => setPendientes((antes) => ({ ...antes, [clave]: pendiente }))
+      () => cambiarPendientes((antes) => ({ ...antes, [clave]: pendiente }))
     );
   };
 
@@ -76,7 +99,7 @@ export default function Entrenamiento() {
     );
 
   const olvidar = (series: string[]) =>
-    setPendientes((antes) =>
+    cambiarPendientes((antes) =>
       Object.fromEntries(Object.entries(antes).filter(([, p]) => !series.includes(p.serieId)))
     );
 
@@ -112,7 +135,7 @@ export default function Entrenamiento() {
       if (!ejercicio) return;
       const conDatos = ejercicio.series
         .map(conPendientes)
-        .some((serie) => serie.repeticiones !== null || serie.peso !== null);
+        .some(tieneDatos);
       if (conDatos) setQuitando({ usuarioId: usuario.id, ejercicio });
       else await quitar(usuario.id, ejercicio);
     }, 'No se ha podido quitar el ejercicio. Inténtalo de nuevo.');
@@ -124,6 +147,51 @@ export default function Entrenamiento() {
       () => quitar(quitando.usuarioId, quitando.ejercicio),
       'No se ha podido quitar el ejercicio. Inténtalo de nuevo.'
     );
+  };
+
+  const hayPendientes = () => Object.keys(sinEscribir.current).length > 0;
+
+  const pedirGuardar = () =>
+    ejecutar(async () => {
+      // Se relee para que entre lo que se acaba de escribir.
+      const actual = await leerEntrenamiento();
+      // Con cambios sin guardar basta el aviso de arriba, con su Reintentar.
+      if (actual?.usuario.id !== usuario.id || !actual.entrenamiento || hayPendientes()) return;
+      const ejercicios = actual.entrenamiento.ejercicios.map(({ id, nombre, series }) => ({
+        id,
+        nombre,
+        series: series.filter(tieneDatos).length,
+      }));
+      const conDatos = ejercicios.filter((ejercicio) => ejercicio.series > 0);
+      if (conDatos.length === 0) {
+        setFallo('Apunta al menos una serie para guardar.');
+        return;
+      }
+      setAGuardar({
+        usuarioId: usuario.id,
+        id: actual.entrenamiento.id,
+        conDatos,
+        sinDatos: ejercicios.filter((ejercicio) => ejercicio.series === 0),
+      });
+    }, 'No se ha podido guardar el entrenamiento. Inténtalo de nuevo.');
+
+  // Sin `ejecutar`: al releer ya no habría entrenamiento en curso y saltaría el Redirect.
+  const confirmarGuardar = async () => {
+    if (!aGuardar || ocupado.current) return;
+    if (hayPendientes()) return setAGuardar(undefined);
+    ocupado.current = true;
+    setFallo(undefined);
+    try {
+      await guardarEntrenamiento(aGuardar.usuarioId, aGuardar.id);
+    } catch {
+      ocupado.current = false;
+      setAGuardar(undefined);
+      setFallo('No se ha podido guardar el entrenamiento. Inténtalo de nuevo.');
+      return;
+    }
+    // El bloqueo no se libera: esta pantalla ya se cierra.
+    setAGuardar(undefined);
+    router.dismissTo('/menu');
   };
 
   const sinGuardar = Object.values(pendientes);
@@ -147,6 +215,13 @@ export default function Entrenamiento() {
           <Text accessibilityRole="header" style={styles.fecha}>
             {fecha(entrenamiento.inicio)}
           </Text>
+          <Boton
+            texto="Guardar"
+            variante="claro"
+            alto={medidas.zonaTactil}
+            tamanoTexto={tamanos.botonCabecera}
+            onPress={pedirGuardar}
+          />
         </View>
         <PestanasUsuarios
           usuarios={usuarios}
@@ -197,6 +272,7 @@ export default function Entrenamiento() {
             <TarjetaEjercicio
               key={ejercicio.id}
               ejercicio={{ ...ejercicio, series: ejercicio.series.map(conPendientes) }}
+              ultimaVez={ultimasVeces?.[ejercicio.id]}
               onCambio={(serieId, cambio) => guardar({ usuarioId: usuario.id, serieId, cambio })}
               onBorrarSerie={(serieId) =>
                 ejecutar(async () => {
@@ -232,6 +308,30 @@ export default function Entrenamiento() {
       >
         <Text style={styles.texto}>Se borrarán sus series. No se puede deshacer.</Text>
       </DialogoConfirmacion>
+      <DialogoConfirmacion
+        visible={aGuardar !== undefined}
+        titulo="¿Guardar el entrenamiento?"
+        textoConfirmar="Guardar entrenamiento"
+        textoCancelar="Seguir entrenando"
+        onConfirmar={confirmarGuardar}
+        onCancelar={() => !ocupado.current && setAGuardar(undefined)}
+      >
+        <View>
+          {aGuardar?.conDatos.map(({ id, nombre, series }) => (
+            <Text key={id} style={styles.texto}>
+              {nombre}, {series} {series === 1 ? 'serie' : 'series'}.
+            </Text>
+          ))}
+        </View>
+        <Text style={styles.texto}>
+          Una vez guardado podrás consultarlo, pero no cambiarlo.
+        </Text>
+        {aGuardar?.sinDatos.map(({ id, nombre }) => (
+          <Text key={id} style={styles.texto}>
+            {nombre} no tiene datos y no se guardará.
+          </Text>
+        ))}
+      </DialogoConfirmacion>
     </View>
   );
 }
@@ -240,7 +340,13 @@ const styles = StyleSheet.create({
   pantalla: { flex: 1, backgroundColor: colores.fondo },
   banda: { gap: 8 },
   // 8 y no el margen: el hueco del botón de atrás pone el resto.
-  titulo: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8 },
+  titulo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingLeft: 8,
+    paddingRight: medidas.margen,
+  },
   fecha: {
     flex: 1,
     color: colores.fondo,

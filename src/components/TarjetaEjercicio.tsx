@@ -1,13 +1,16 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import type { CambioSerie, EjercicioEnCurso } from '../db';
+import type { CambioSerie, EjercicioEnCurso, Marca } from '../db';
 import { colores, fuentes, medidas, tamanos } from '../theme';
 import { Boton } from './Boton';
 import { BotonIcono } from './BotonIcono';
+import { fechaCorta } from './fecha';
 import { FilaSerie } from './FilaSerie';
+import { textoSeries } from './numeros';
 
 type Props = {
   ejercicio: EjercicioEnCurso;
+  ultimaVez?: Marca;
   onCambio: (serieId: string, cambio: CambioSerie) => void;
   onBorrarSerie: (serieId: string) => void;
   onAnadirSerie: () => void;
@@ -16,6 +19,7 @@ type Props = {
 
 export function TarjetaEjercicio({
   ejercicio,
+  ultimaVez,
   onCambio,
   onBorrarSerie,
   onAnadirSerie,
@@ -29,6 +33,11 @@ export function TarjetaEjercicio({
         </Text>
         <BotonIcono icono="papelera" etiqueta={`Quitar ${ejercicio.nombre}`} onPress={onQuitar} />
       </View>
+      {ultimaVez && (
+        <Text style={styles.ultimaVez}>
+          Última vez, {fechaCorta(ultimaVez.inicio)}: {textoSeries(ultimaVez.series)}
+        </Text>
+      )}
       <View style={styles.columnas}>
         <Text style={[styles.columna, styles.columnaSerie]}>Serie</Text>
         <Text style={[styles.columna, styles.columnaCampo]}>Repeticiones</Text>
@@ -58,6 +67,7 @@ const styles = StyleSheet.create({
     fontFamily: fuentes.tituloFuerte,
     fontSize: tamanos.tituloSeccion,
   },
+  ultimaVez: { color: colores.textoSuave, fontFamily: fuentes.texto, fontSize: tamanos.nota },
   columnas: { flexDirection: 'row', gap: 8 },
   columna: {
     color: colores.textoSuave,
