@@ -7,6 +7,7 @@ import { EstadoCarga } from '../../components/EstadoCarga';
 import { FormularioUsuario } from '../../components/FormularioUsuario';
 import { useCarga } from '../../components/useCarga';
 import { borrarUsuario, editarUsuario, obtenerUsuario } from '../../db';
+import { sincronizarAviso } from '../../lib/descanso';
 import { colores, fuentes, medidas, tamanos } from '../../theme';
 
 export default function EditarUsuario() {
@@ -29,7 +30,11 @@ export default function EditarUsuario() {
       textoGuardar="Guardar cambios"
       inicial={usuario}
       onGuardar={(datos) => editarUsuario(id, datos)}
-      onBorrar={() => borrarUsuario(id)}
+      onBorrar={async () => {
+        await borrarUsuario(id);
+        // El usuario ya está borrado: un fallo del aviso no es un fallo del borrado.
+        sincronizarAviso(id).catch(() => {});
+      }}
     />
   );
 }

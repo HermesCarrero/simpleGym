@@ -18,6 +18,7 @@ import {
   obtenerUltimoGuardado,
   obtenerUltimoUsuario,
 } from '../db';
+import { sincronizarAviso } from '../lib/descanso';
 import { colores, coloresUsuario, fuentes, medidas, tamanos } from '../theme';
 
 async function leerMenu() {
@@ -67,6 +68,7 @@ export default function Menu() {
     setConfirmando(false);
     ejecutar(async () => {
       await descartarEntrenamiento(usuario.id, id);
+      sincronizarAviso(usuario.id).catch(() => {});
       reintentar();
     }, 'No se ha podido descartar el entrenamiento. Inténtalo de nuevo.');
   };

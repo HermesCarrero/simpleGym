@@ -15,6 +15,7 @@ type Props = {
   onBorrarSerie: (serieId: string) => void;
   onAnadirSerie: () => void;
   onQuitar: () => void;
+  onDescanso: () => void;
 };
 
 export function TarjetaEjercicio({
@@ -24,6 +25,7 @@ export function TarjetaEjercicio({
   onBorrarSerie,
   onAnadirSerie,
   onQuitar,
+  onDescanso,
 }: Props) {
   return (
     <View style={styles.tarjeta}>
@@ -31,7 +33,17 @@ export function TarjetaEjercicio({
         <Text accessibilityRole="header" style={styles.nombre}>
           {ejercicio.nombre}
         </Text>
-        <BotonIcono icono="papelera" etiqueta={`Quitar ${ejercicio.nombre}`} onPress={onQuitar} />
+        <BotonIcono
+          icono="papelera"
+          etiqueta={`Quitar ${ejercicio.nombre}`}
+          color={colores.textoSuave}
+          onPress={onQuitar}
+        />
+        <BotonIcono
+          icono="reloj"
+          etiqueta={`Iniciar descanso en ${ejercicio.nombre}`}
+          onPress={onDescanso}
+        />
       </View>
       {ultimaVez && (
         <Text style={styles.ultimaVez}>

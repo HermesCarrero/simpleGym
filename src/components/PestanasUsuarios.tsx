@@ -1,17 +1,19 @@
 import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 
-import type { Usuario } from '../db';
+import type { Descanso, Usuario } from '../db';
 import { colores, coloresUsuario, fuentes, medidas, tamanos } from '../theme';
 import { BotonIcono } from './BotonIcono';
+import { Cuenta } from './Cuenta';
 
 type Props = {
   usuarios: Usuario[];
   activoId: string;
+  descansos: Record<string, Descanso>;
   onElegir: (id: string) => void;
   onOtro: () => void;
 };
 
-export function PestanasUsuarios({ usuarios, activoId, onElegir, onOtro }: Props) {
+export function PestanasUsuarios({ usuarios, activoId, descansos, onElegir, onOtro }: Props) {
   return (
     <ScrollView
       horizontal
@@ -23,6 +25,7 @@ export function PestanasUsuarios({ usuarios, activoId, onElegir, onOtro }: Props
     >
       {usuarios.map((usuario) => {
         const activa = usuario.id === activoId;
+        const descanso = descansos[usuario.id];
         return (
           <Pressable
             key={usuario.id}
@@ -40,6 +43,13 @@ export function PestanasUsuarios({ usuarios, activoId, onElegir, onOtro }: Props
             <Text style={[styles.nombre, activa && styles.nombreActivo]} numberOfLines={1}>
               {usuario.nombre}
             </Text>
+            {descanso && (
+              <Cuenta
+                key={descanso.fin}
+                fin={descanso.fin}
+                style={[styles.cuenta, activa && styles.nombreActivo]}
+              />
+            )}
           </Pressable>
         );
       })}
@@ -59,6 +69,8 @@ const styles = StyleSheet.create({
     height: medidas.zonaTactil,
     minWidth: medidas.zonaTactil,
     paddingHorizontal: 16,
+    flexDirection: 'row',
+    gap: 8,
     alignItems: 'center',
     justifyContent: 'center',
     borderTopLeftRadius: medidas.radio,
@@ -68,5 +80,6 @@ const styles = StyleSheet.create({
   inactiva: { borderWidth: 1.5, borderColor: colores.fondo },
   pulsado: { opacity: 0.7 },
   nombre: { color: colores.fondo, fontFamily: fuentes.textoFuerte, fontSize: tamanos.pestana },
+  cuenta: { color: colores.fondo, fontFamily: fuentes.titulo, fontSize: tamanos.cuentaPestana },
   nombreActivo: { color: colores.tinta },
 });
