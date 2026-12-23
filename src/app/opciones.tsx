@@ -10,7 +10,7 @@ import { EstadoCarga } from '../components/EstadoCarga';
 import { ImportarDatos } from '../components/ImportarDatos';
 import { useCarga } from '../components/useCarga';
 import { obtenerDuracionDescanso, obtenerUltimoUsuario } from '../db';
-import { exportarDatos } from '../lib/exportar';
+import { compartirDatos, guardarEnMovil } from '../lib/exportar';
 import { colores, coloresUsuario, fuentes, medidas, tamanos } from '../theme';
 
 // Sube con cada importación, para que la rueda se vuelva a montar con lo importado.
@@ -27,6 +27,7 @@ export default function Opciones() {
   const insets = useSafeAreaInsets();
   const { datos, error, reintentar } = useCarga(leerOpciones);
   const [fallo, setFallo] = useState(false);
+  const [guardado, setGuardado] = useState(false);
   const duracion = useRef<DuracionDescansoRef>(null);
   const ocupado = useRef(false);
 
@@ -36,13 +37,14 @@ export default function Opciones() {
   }
   const { usuario, segundos, version } = datos;
 
-  const exportar = async () => {
+  const exportar = async (tarea: () => Promise<void>) => {
     if (ocupado.current) return;
     ocupado.current = true;
     setFallo(false);
+    setGuardado(false);
     try {
       duracion.current?.guardarPendiente();
-      await exportarDatos(usuario.id);
+      await tarea();
     } catch {
       setFallo(true);
     } finally {
@@ -87,7 +89,23 @@ export default function Opciones() {
               No se han podido exportar los datos. Inténtalo de nuevo.
             </Text>
           )}
-          <Boton texto="Exportar" variante="contorno" icono="exportar" onPress={exportar} />
+          {guardado && (
+            <Text accessibilityRole="alert" style={styles.hecho}>
+              Archivo guardado.
+            </Text>
+          )}
+          <Boton
+            texto="Guardar en el móvil"
+            variante="contorno"
+            icono="importar"
+            onPress={() => exportar(async () => setGuardado(await guardarEnMovil(usuario.id)))}
+          />
+          <Boton
+            texto="Compartir"
+            variante="contorno"
+            icono="exportar"
+            onPress={() => exportar(() => compartirDatos(usuario.id))}
+          />
         </View>
         <View style={styles.separador} />
         <View style={styles.seccion}>
@@ -120,5 +138,6 @@ const styles = StyleSheet.create({
     fontSize: tamanos.tituloSeccion,
   },
   texto: { color: colores.textoSuave, fontFamily: fuentes.texto, fontSize: tamanos.texto },
+  hecho: { color: colores.tinta, fontFamily: fuentes.texto, fontSize: tamanos.texto },
   error: { color: colores.error, fontFamily: fuentes.textoMedio, fontSize: tamanos.texto },
 });

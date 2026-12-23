@@ -1,7 +1,10 @@
-import { Directory, File, Paths } from 'expo-file-system';
+import { Directory, File, FileMode, Paths } from 'expo-file-system';
+import { ResultCode, startActivityAsync } from 'expo-intent-launcher';
 import { shareAsync } from 'expo-sharing';
 
 import { leerExportacion } from '../db';
+
+const TIPO = 'application/json';
 
 const carpeta = () => new Directory(Paths.cache, 'exportar');
 
@@ -28,12 +31,33 @@ export function borrarExportaciones(): void {
 
 // Crea el archivo y abre el menú de compartir. No se borra al volver: la otra app puede seguir
 // leyéndolo; se borra en la siguiente exportación.
-export async function exportarDatos(usuarioId: string): Promise<void> {
+export async function compartirDatos(usuarioId: string): Promise<void> {
   const datos = await leerExportacion(usuarioId);
   borrarExportaciones();
   const directorio = carpeta();
   directorio.create();
   const archivo = new File(directorio, nombreDeArchivo(datos.usuario.nombre, new Date()));
   await archivo.write(JSON.stringify(datos));
-  await shareAsync(archivo.uri, { mimeType: 'application/json' });
+  await shareAsync(archivo.uri, { mimeType: TIPO });
+}
+
+// Abre la ventana de Android para elegir carpeta y nombre. false: se canceló.
+export async function guardarEnMovil(usuarioId: string): Promise<boolean> {
+  const datos = await leerExportacion(usuarioId);
+  const { resultCode, data } = await startActivityAsync('android.intent.action.CREATE_DOCUMENT', {
+    category: 'android.intent.category.OPENABLE',
+    type: TIPO,
+    extra: { 'android.intent.extra.TITLE': nombreDeArchivo(datos.usuario.nombre, new Date()) },
+  });
+  if (resultCode !== ResultCode.Success || !data) {
+    return false;
+  }
+  // Truncate: al elegir un archivo que ya existe y es más largo, no quedan restos del anterior.
+  const archivo = new File(data).open(FileMode.Truncate);
+  try {
+    await archivo.writeBytes(new TextEncoder().encode(JSON.stringify(datos)));
+  } finally {
+    archivo.close();
+  }
+  return true;
 }
