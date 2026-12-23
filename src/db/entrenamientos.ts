@@ -5,6 +5,7 @@ import { enCola, marcarCambio, quitarDescanso } from './conexion';
 import { limpiarNombre, normalizarNombre } from './normalizar';
 import type { Ejercicio } from './ejercicios';
 import type { Usuario } from './usuarios';
+import { enRango } from './validar';
 
 export type Serie = {
   id: string;
@@ -59,8 +60,12 @@ type Fila = {
   peso: number | null;
 };
 
-// condicion: texto fijo de este archivo sobre `e`; los valores van en parámetros.
-async function leerEntrenamientos(db: SQLiteDatabase, condicion: string, ...parametros: string[]) {
+// condicion: texto fijo de src/db sobre `e`; los valores van en parámetros. Interna de src/db.
+export async function leerEntrenamientos(
+  db: SQLiteDatabase,
+  condicion: string,
+  ...parametros: string[]
+) {
   const filas = await db.getAllAsync<Fila>(
     `SELECT e.id AS entrenamientoId, e.inicio, e.descanso_segundos AS descansoSegundos,
             ee.id AS ejercicioId, ee.ejercicio_id AS registradoId, ej.nombre,
@@ -422,17 +427,6 @@ export function anadirSerie(usuarioId: string, entrenamientoEjercicioId: string)
       throw new Error('El ejercicio no está en el entrenamiento en curso.');
     }
   });
-}
-
-// Repeticiones: entero de 0 a 999. Peso: de 0 a 9999 con dos decimales como mucho.
-function enRango(cambio: CambioSerie): boolean {
-  if ('repeticiones' in cambio) {
-    const r = cambio.repeticiones;
-    return r === null || (Number.isInteger(r) && r >= 0 && r <= 999);
-  }
-  const p = cambio.peso;
-  // Redondear y comparar: multiplicar por 100 y mirar si es entero falla con 72.35.
-  return p === null || (p >= 0 && p <= 9999 && Math.round(p * 100) / 100 === p);
 }
 
 export function guardarSerie(

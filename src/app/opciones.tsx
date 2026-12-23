@@ -7,21 +7,27 @@ import { Boton } from '../components/Boton';
 import { Cabecera } from '../components/Cabecera';
 import { DuracionDescanso, type DuracionDescansoRef } from '../components/DuracionDescanso';
 import { EstadoCarga } from '../components/EstadoCarga';
+import { ImportarDatos } from '../components/ImportarDatos';
 import { useCarga } from '../components/useCarga';
 import { obtenerDuracionDescanso, obtenerUltimoUsuario } from '../db';
-import { exportarDatos } from '../lib/exportar';
+import { compartirDatos, guardarEnMovil } from '../lib/exportar';
 import { colores, coloresUsuario, fuentes, medidas, tamanos } from '../theme';
+
+// Sube con cada importación, para que la rueda se vuelva a montar con lo importado.
+let importaciones = 0;
 
 async function leerOpciones() {
   const usuario = await obtenerUltimoUsuario();
   if (!usuario) return null;
-  return { usuario, segundos: await obtenerDuracionDescanso(usuario.id) };
+  const segundos = await obtenerDuracionDescanso(usuario.id);
+  return { usuario, segundos, version: importaciones };
 }
 
 export default function Opciones() {
   const insets = useSafeAreaInsets();
   const { datos, error, reintentar } = useCarga(leerOpciones);
-  const [fallo, setFallo] = useState(false);
+  const [fallo, setFallo] = useState<string>();
+  const [guardado, setGuardado] = useState(false);
   const duracion = useRef<DuracionDescansoRef>(null);
   const ocupado = useRef(false);
 
@@ -29,17 +35,18 @@ export default function Opciones() {
   if (datos === undefined || error) {
     return <EstadoCarga error={error} onReintentar={reintentar} />;
   }
-  const { usuario, segundos } = datos;
+  const { usuario, segundos, version } = datos;
 
-  const exportar = async () => {
+  const exportar = async (tarea: () => Promise<void>, mensaje: string) => {
     if (ocupado.current) return;
     ocupado.current = true;
-    setFallo(false);
+    setFallo(undefined);
+    setGuardado(false);
     try {
       duracion.current?.guardarPendiente();
-      await exportarDatos(usuario.id);
+      await tarea();
     } catch {
-      setFallo(true);
+      setFallo(mensaje);
     } finally {
       ocupado.current = false;
     }
@@ -60,7 +67,7 @@ export default function Opciones() {
         ]}
       >
         <DuracionDescanso
-          key={usuario.id}
+          key={`${usuario.id}-${version}`}
           ref={duracion}
           usuario={usuario}
           inicial={segundos}
@@ -79,10 +86,51 @@ export default function Opciones() {
           </Text>
           {fallo && (
             <Text accessibilityRole="alert" style={styles.error}>
-              No se han podido exportar los datos. Inténtalo de nuevo.
+              {fallo}
             </Text>
           )}
-          <Boton texto="Exportar" variante="contorno" icono="exportar" onPress={exportar} />
+          {guardado && (
+            <Text accessibilityRole="alert" style={styles.hecho}>
+              Archivo guardado en la carpeta elegida.
+            </Text>
+          )}
+          <Boton
+            texto="Guardar en el móvil"
+            variante="contorno"
+            icono="importar"
+            onPress={() =>
+              exportar(
+                async () => setGuardado(await guardarEnMovil(usuario.id)),
+                'No se ha podido guardar el archivo. Inténtalo de nuevo.'
+              )
+            }
+          />
+          <Boton
+            texto="Compartir"
+            variante="contorno"
+            icono="exportar"
+            onPress={() =>
+              exportar(
+                () => compartirDatos(usuario.id),
+                'No se han podido exportar los datos. Inténtalo de nuevo.'
+              )
+            }
+          />
+        </View>
+        <View style={styles.separador} />
+        <View style={styles.seccion}>
+          <Text accessibilityRole="header" style={styles.titulo}>
+            Importar datos
+          </Text>
+          <Text style={styles.texto}>Abre un archivo creado con simpleGym.</Text>
+          <ImportarDatos
+            texto="Importar"
+            antes={() => duracion.current?.guardarPendiente()}
+            onImportado={() => {
+              importaciones += 1;
+              reintentar();
+            }}
+          />
         </View>
       </ScrollView>
     </View>
@@ -100,5 +148,6 @@ const styles = StyleSheet.create({
     fontSize: tamanos.tituloSeccion,
   },
   texto: { color: colores.textoSuave, fontFamily: fuentes.texto, fontSize: tamanos.texto },
+  hecho: { color: colores.tinta, fontFamily: fuentes.texto, fontSize: tamanos.texto },
   error: { color: colores.error, fontFamily: fuentes.textoMedio, fontSize: tamanos.texto },
 });
