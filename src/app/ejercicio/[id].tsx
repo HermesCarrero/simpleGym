@@ -7,10 +7,13 @@ import { Boton } from '../../components/Boton';
 import { Cabecera } from '../../components/Cabecera';
 import { DialogoConfirmacion } from '../../components/DialogoConfirmacion';
 import { EstadoCarga } from '../../components/EstadoCarga';
+import { fecha } from '../../components/fecha';
+import { textoSeries } from '../../components/numeros';
 import { useCarga } from '../../components/useCarga';
 import {
   borrarEjercicio,
   cambiarNombreEjercicio,
+  listarMarcas,
   obtenerEjercicio,
   obtenerUltimoUsuario,
 } from '../../db';
@@ -26,7 +29,12 @@ export default function FichaEjercicio() {
   const insets = useSafeAreaInsets();
   const leer = useCallback(async () => {
     const usuario = await obtenerUltimoUsuario();
-    return usuario && { usuario, ejercicio: await obtenerEjercicio(usuario.id, id) };
+    if (!usuario) return null;
+    const [ejercicio, marcas] = await Promise.all([
+      obtenerEjercicio(usuario.id, id),
+      listarMarcas(usuario.id, id),
+    ]);
+    return { usuario, ejercicio, marcas };
   }, [id]);
   const { datos, error, reintentar } = useCarga(leer);
   // Sin definir: no se está editando.
@@ -40,7 +48,7 @@ export default function FichaEjercicio() {
   if (datos === undefined || error) {
     return <EstadoCarga error={error} onReintentar={reintentar} />;
   }
-  const { usuario, ejercicio } = datos;
+  const { usuario, ejercicio, marcas } = datos;
   if (ejercicio === null) {
     return (
       <View style={styles.vacio}>
@@ -104,7 +112,18 @@ export default function FichaEjercicio() {
         >
           {nombre === undefined ? (
             ejercicio.enUso ? (
-              <Text style={styles.texto}>Aquí verás sus marcas cuando guardes entrenamientos.</Text>
+              marcas.length === 0 ? (
+                <Text style={styles.texto}>
+                  Aquí verás sus marcas cuando guardes un entrenamiento.
+                </Text>
+              ) : (
+                marcas.map((marca) => (
+                  <View key={marca.id}>
+                    <Text style={styles.rotulo}>{fecha(marca.inicio)}</Text>
+                    <Text style={styles.texto}>{textoSeries(marca.series)}</Text>
+                  </View>
+                ))
+              )
             ) : (
               <>
                 <Text style={styles.texto}>No está en ningún entrenamiento.</Text>

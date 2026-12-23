@@ -1,4 +1,5 @@
 import { randomUUID } from 'expo-crypto';
+import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { enCola, marcarCambio } from './conexion';
 import { limpiarNombre, normalizarNombre } from './normalizar';
@@ -14,6 +15,15 @@ export type Serie = {
 export type EjercicioEnCurso = { id: string; nombre: string; series: Serie[] };
 // inicio: hora local 'YYYY-MM-DDTHH:mm:ss', sin zona.
 export type EntrenamientoEnCurso = { id: string; inicio: string; ejercicios: EjercicioEnCurso[] };
+export type ResumenGuardado = { id: string; inicio: string; ejercicios: string[]; series: number };
+export type EntrenamientoGuardado = {
+  id: string;
+  inicio: string;
+  descansoSegundos: number;
+  ejercicios: EjercicioEnCurso[];
+};
+// id: el del entrenamiento guardado.
+export type Marca = { id: string; inicio: string; series: Serie[] };
 export type CambioSerie = { repeticiones: number | null } | { peso: number | null };
 export type ResultadoEjercicio = { ok: true } | { ok: false; error: 'vacio' | 'yaEsta' };
 
@@ -25,6 +35,7 @@ const EJERCICIOS_EN_CURSO = `SELECT ee.id FROM entrenamiento_ejercicio ee
 type Fila = {
   entrenamientoId: string;
   inicio: string;
+  descansoSegundos: number | null;
   ejercicioId: string | null;
   nombre: string;
   serieId: string | null;
@@ -33,40 +44,210 @@ type Fila = {
   peso: number | null;
 };
 
+// condicion: texto fijo de este archivo sobre `e`; los valores van en parámetros.
+async function leerEntrenamientos(db: SQLiteDatabase, condicion: string, ...parametros: string[]) {
+  const filas = await db.getAllAsync<Fila>(
+    `SELECT e.id AS entrenamientoId, e.inicio, e.descanso_segundos AS descansoSegundos,
+            ee.id AS ejercicioId, ej.nombre, s.id AS serieId, s.numero, s.repeticiones, s.peso
+     FROM entrenamiento e
+     LEFT JOIN entrenamiento_ejercicio ee ON ee.entrenamiento_id = e.id
+     LEFT JOIN ejercicio ej ON ej.id = ee.ejercicio_id
+     LEFT JOIN serie s ON s.entrenamiento_ejercicio_id = ee.id
+     WHERE ${condicion}
+     ORDER BY e.inicio DESC, e.id DESC, ee.orden, ee.id, s.numero`,
+    ...parametros
+  );
+  const entrenamientos: (EntrenamientoEnCurso & { descansoSegundos: number | null })[] = [];
+  for (const fila of filas) {
+    let entrenamiento = entrenamientos.at(-1);
+    if (entrenamiento?.id !== fila.entrenamientoId) {
+      const { entrenamientoId: id, inicio, descansoSegundos } = fila;
+      entrenamiento = { id, inicio, descansoSegundos, ejercicios: [] };
+      entrenamientos.push(entrenamiento);
+    }
+    const { ejercicioId, nombre, serieId, numero, repeticiones, peso } = fila;
+    if (ejercicioId === null) {
+      continue;
+    }
+    let ejercicio = entrenamiento.ejercicios.at(-1);
+    if (ejercicio?.id !== ejercicioId) {
+      ejercicio = { id: ejercicioId, nombre, series: [] };
+      entrenamiento.ejercicios.push(ejercicio);
+    }
+    if (serieId !== null) {
+      ejercicio.series.push({ id: serieId, numero, repeticiones, peso });
+    }
+  }
+  return entrenamientos;
+}
+
 export function obtenerEntrenamientoEnCurso(
   usuarioId: string
 ): Promise<EntrenamientoEnCurso | null> {
   return enCola(async (db) => {
-    const filas = await db.getAllAsync<Fila>(
-      `SELECT e.id AS entrenamientoId, e.inicio, ee.id AS ejercicioId, ej.nombre,
-              s.id AS serieId, s.numero, s.repeticiones, s.peso
-       FROM entrenamiento e
-       LEFT JOIN entrenamiento_ejercicio ee ON ee.entrenamiento_id = e.id
-       LEFT JOIN ejercicio ej ON ej.id = ee.ejercicio_id
-       LEFT JOIN serie s ON s.entrenamiento_ejercicio_id = ee.id
-       WHERE e.usuario_id = ? AND e.estado = 'en_curso'
-       ORDER BY ee.orden, ee.id, s.numero`,
+    const [actual] = await leerEntrenamientos(
+      db,
+      "e.usuario_id = ? AND e.estado = 'en_curso'",
       usuarioId
     );
-    if (filas.length === 0) {
-      return null;
-    }
-    const ejercicios: EjercicioEnCurso[] = [];
-    for (const { ejercicioId, nombre, serieId, numero, repeticiones, peso } of filas) {
-      if (ejercicioId === null) {
-        continue;
-      }
-      let ejercicio = ejercicios.at(-1);
-      if (ejercicio?.id !== ejercicioId) {
-        ejercicio = { id: ejercicioId, nombre, series: [] };
-        ejercicios.push(ejercicio);
-      }
-      if (serieId !== null) {
-        ejercicio.series.push({ id: serieId, numero, repeticiones, peso });
-      }
-    }
-    return { id: filas[0].entrenamientoId, inicio: filas[0].inicio, ejercicios };
+    return actual
+      ? { id: actual.id, inicio: actual.inicio, ejercicios: actual.ejercicios }
+      : null;
   });
+}
+
+export function listarGuardados(usuarioId: string): Promise<ResumenGuardado[]> {
+  return enCola(async (db) => {
+    const guardados = await leerEntrenamientos(
+      db,
+      "e.usuario_id = ? AND e.estado = 'guardado'",
+      usuarioId
+    );
+    return guardados.map(({ id, inicio, ejercicios }) => ({
+      id,
+      inicio,
+      ejercicios: ejercicios.map((ejercicio) => ejercicio.nombre),
+      series: ejercicios.reduce((total, ejercicio) => total + ejercicio.series.length, 0),
+    }));
+  });
+}
+
+export function obtenerGuardado(
+  usuarioId: string,
+  id: string
+): Promise<EntrenamientoGuardado | null> {
+  return enCola(async (db) => {
+    const [guardado] = await leerEntrenamientos(
+      db,
+      "e.id = ? AND e.usuario_id = ? AND e.estado = 'guardado'",
+      id,
+      usuarioId
+    );
+    // Todo guardado tiene su descanso.
+    return (guardado as EntrenamientoGuardado | undefined) ?? null;
+  });
+}
+
+export function obtenerUltimoGuardado(usuarioId: string): Promise<string | null> {
+  return enCola(async (db) => {
+    const fila = await db.getFirstAsync<{ inicio: string }>(
+      `SELECT inicio FROM entrenamiento WHERE usuario_id = ? AND estado = 'guardado'
+       ORDER BY inicio DESC, id DESC LIMIT 1`,
+      usuarioId
+    );
+    return fila?.inicio ?? null;
+  });
+}
+
+// Una fila por serie; clave agrupa las de una misma marca.
+type FilaMarca = Serie & { clave: string; entrenamientoId: string; inicio: string };
+
+function agruparMarcas(filas: FilaMarca[]): Map<string, Marca> {
+  const marcas = new Map<string, Marca>();
+  for (const { clave, entrenamientoId, inicio, ...serie } of filas) {
+    let marca = marcas.get(clave);
+    if (!marca) {
+      marca = { id: entrenamientoId, inicio, series: [] };
+      marcas.set(clave, marca);
+    }
+    marca.series.push(serie);
+  }
+  return marcas;
+}
+
+export function obtenerUltimasVeces(usuarioId: string): Promise<Record<string, Marca>> {
+  return enCola(async (db) => {
+    const filas = await db.getAllAsync<FilaMarca>(
+      `SELECT actual.id AS clave, e.id AS entrenamientoId, e.inicio,
+              s.id, s.numero, s.repeticiones, s.peso
+       FROM entrenamiento c
+       JOIN entrenamiento_ejercicio actual ON actual.entrenamiento_id = c.id
+       JOIN entrenamiento e ON e.id = (
+         SELECT g.id FROM entrenamiento g
+         JOIN entrenamiento_ejercicio ge ON ge.entrenamiento_id = g.id
+         WHERE g.usuario_id = c.usuario_id AND g.estado = 'guardado'
+           AND ge.ejercicio_id = actual.ejercicio_id
+         ORDER BY g.inicio DESC, g.id DESC LIMIT 1
+       )
+       JOIN entrenamiento_ejercicio ee
+         ON ee.entrenamiento_id = e.id AND ee.ejercicio_id = actual.ejercicio_id
+       JOIN serie s ON s.entrenamiento_ejercicio_id = ee.id
+       WHERE c.usuario_id = ? AND c.estado = 'en_curso'
+       ORDER BY s.numero`,
+      usuarioId
+    );
+    return Object.fromEntries(agruparMarcas(filas));
+  });
+}
+
+export function listarMarcas(usuarioId: string, ejercicioId: string): Promise<Marca[]> {
+  return enCola(async (db) => {
+    const filas = await db.getAllAsync<FilaMarca>(
+      `SELECT e.id AS clave, e.id AS entrenamientoId, e.inicio,
+              s.id, s.numero, s.repeticiones, s.peso
+       FROM entrenamiento e
+       JOIN entrenamiento_ejercicio ee ON ee.entrenamiento_id = e.id
+       JOIN serie s ON s.entrenamiento_ejercicio_id = ee.id
+       WHERE e.usuario_id = ? AND e.estado = 'guardado' AND ee.ejercicio_id = ?
+       ORDER BY e.inicio DESC, e.id DESC, s.numero`,
+      usuarioId,
+      ejercicioId
+    );
+    return [...agruparMarcas(filas).values()];
+  });
+}
+
+// Descarta lo vacío y deja de poder modificarse. Si no queda nada, no cambia nada.
+export function guardarEntrenamiento(usuarioId: string, id: string): Promise<void> {
+  return enCola((db) =>
+    db.withTransactionAsync(async () => {
+      const enCurso = await db.getFirstAsync(
+        "SELECT 1 FROM entrenamiento WHERE id = ? AND usuario_id = ? AND estado = 'en_curso'",
+        id,
+        usuarioId
+      );
+      if (!enCurso) {
+        throw new Error('El entrenamiento no está en curso.');
+      }
+      const susEjercicios = 'SELECT id FROM entrenamiento_ejercicio WHERE entrenamiento_id = ?';
+      await db.runAsync(
+        `DELETE FROM serie WHERE repeticiones IS NULL AND peso IS NULL
+         AND entrenamiento_ejercicio_id IN (${susEjercicios})`,
+        id
+      );
+      await db.runAsync(
+        `DELETE FROM entrenamiento_ejercicio WHERE entrenamiento_id = ?
+         AND NOT EXISTS (SELECT 1 FROM serie WHERE entrenamiento_ejercicio_id = entrenamiento_ejercicio.id)`,
+        id
+      );
+      if (!(await db.getFirstAsync(susEjercicios, id))) {
+        throw new Error('El entrenamiento no tiene datos que guardar.');
+      }
+      // ROW_NUMBER calcula todos los números antes de cambiar ninguna fila.
+      await db.runAsync(
+        `UPDATE serie SET numero = n.numero FROM (
+           SELECT id, ROW_NUMBER() OVER (
+             PARTITION BY entrenamiento_ejercicio_id ORDER BY numero, id) AS numero
+           FROM serie WHERE entrenamiento_ejercicio_id IN (${susEjercicios})
+         ) AS n WHERE serie.id = n.id`,
+        id
+      );
+      await db.runAsync(
+        `UPDATE entrenamiento_ejercicio SET orden = n.orden FROM (
+           SELECT id, ROW_NUMBER() OVER (ORDER BY orden, id) AS orden
+           FROM entrenamiento_ejercicio WHERE entrenamiento_id = ?
+         ) AS n WHERE entrenamiento_ejercicio.id = n.id`,
+        id
+      );
+      await db.runAsync(
+        `UPDATE entrenamiento SET estado = 'guardado',
+           descanso_segundos = (SELECT descanso_segundos FROM usuario WHERE id = usuario_id)
+         WHERE id = ?`,
+        id
+      );
+      await marcarCambio(db, usuarioId);
+    })
+  );
 }
 
 export function listarUsuariosEnCurso(): Promise<Usuario[]> {

@@ -51,6 +51,10 @@ export const tamanos = {
   cifra: 26,
   pestana: 17,
   columna: 14,
+  botonCabecera: 17,
+  diaGuardado: 46,
+  ejerciciosGuardado: 18,
+  cifraGuardada: 23,
 };
 
 export const medidas = {
@@ -68,4 +72,7 @@ export const medidas = {
   radioCampo: 6,
   separacionPestanas: 6,
   columnaSerie: 40,
+  filaGuardado: 104,
+  columnaFecha: 58,
+  tarjetaUsuario: 116,
 };

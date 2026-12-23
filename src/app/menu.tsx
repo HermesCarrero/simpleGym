@@ -15,13 +15,19 @@ import {
   crearEntrenamiento,
   descartarEntrenamiento,
   obtenerEntrenamientoEnCurso,
+  obtenerUltimoGuardado,
   obtenerUltimoUsuario,
 } from '../db';
 import { colores, coloresUsuario, fuentes, medidas, tamanos } from '../theme';
 
 async function leerMenu() {
   const usuario = await obtenerUltimoUsuario();
-  return usuario && { usuario, enCurso: await obtenerEntrenamientoEnCurso(usuario.id) };
+  if (!usuario) return null;
+  const [enCurso, ultimoGuardado] = await Promise.all([
+    obtenerEntrenamientoEnCurso(usuario.id),
+    obtenerUltimoGuardado(usuario.id),
+  ]);
+  return { usuario, enCurso, ultimoGuardado };
 }
 
 export default function Menu() {
@@ -36,7 +42,7 @@ export default function Menu() {
   if (datos === undefined || error) {
     return <EstadoCarga error={error} onReintentar={reintentar} />;
   }
-  const { usuario, enCurso } = datos;
+  const { usuario, enCurso, ultimoGuardado } = datos;
 
   const ejecutar = async (tarea: () => void | Promise<void>, mensaje?: string) => {
     if (ocupado.current) return;
@@ -134,13 +140,17 @@ export default function Menu() {
           <Fila
             icono="reloj"
             titulo="Entrenamientos guardados"
-            nota="Consulta los anteriores"
+            nota={
+              ultimoGuardado
+                ? `Último: ${fecha(ultimoGuardado).toLowerCase()}`
+                : 'Consulta los anteriores'
+            }
             onPress={() => ejecutar(() => router.navigate('/guardados'))}
           />
           <Fila
             icono="pesa"
             titulo="Mis ejercicios"
-            nota="Consulta y corrige los nombres"
+            nota="Marcas y nombres"
             onPress={() => ejecutar(() => router.navigate('/ejercicios'))}
           />
           <Fila

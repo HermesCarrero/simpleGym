@@ -6,7 +6,7 @@ import { Icono, type NombreIcono } from './Icono';
 type Props = {
   texto: string;
   onPress: () => void;
-  variante?: 'principal' | 'contorno' | 'texto';
+  variante?: 'principal' | 'claro' | 'contorno' | 'texto';
   /** Fondo de la variante principal. */
   color?: string;
   icono?: NombreIcono;
@@ -36,6 +36,7 @@ export function Boton({
         styles.boton,
         alto !== undefined && { minHeight: alto },
         variante === 'principal' && { backgroundColor: color },
+        variante === 'claro' && styles.claro,
         variante === 'contorno' && styles.contorno,
         pressed && styles.pulsado,
         desactivado && styles.desactivado,
@@ -58,6 +59,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
   },
+  claro: { backgroundColor: colores.fondo },
   contorno: { borderWidth: 2, borderColor: colores.tinta },
   pulsado: { opacity: 0.7 },
   desactivado: { opacity: 0.4 },
