@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Boton } from '../components/Boton';
 import { EstadoCarga } from '../components/EstadoCarga';
+import { ImportarDatos } from '../components/ImportarDatos';
 import { TarjetaUsuario } from '../components/TarjetaUsuario';
 import { useCarga } from '../components/useCarga';
 import { elegirUsuario, listarUsuarios } from '../db';
@@ -70,6 +71,7 @@ export default function Usuarios() {
           icono="mas"
           onPress={() => router.navigate('/usuario/nuevo')}
         />
+        <ImportarDatos texto="Importar datos de un archivo" onImportado={reintentar} />
       </View>
     </View>
   );

@@ -7,15 +7,20 @@ import { Boton } from '../components/Boton';
 import { Cabecera } from '../components/Cabecera';
 import { DuracionDescanso, type DuracionDescansoRef } from '../components/DuracionDescanso';
 import { EstadoCarga } from '../components/EstadoCarga';
+import { ImportarDatos } from '../components/ImportarDatos';
 import { useCarga } from '../components/useCarga';
 import { obtenerDuracionDescanso, obtenerUltimoUsuario } from '../db';
 import { exportarDatos } from '../lib/exportar';
 import { colores, coloresUsuario, fuentes, medidas, tamanos } from '../theme';
 
+// Sube con cada importación, para que la rueda se vuelva a montar con lo importado.
+let importaciones = 0;
+
 async function leerOpciones() {
   const usuario = await obtenerUltimoUsuario();
   if (!usuario) return null;
-  return { usuario, segundos: await obtenerDuracionDescanso(usuario.id) };
+  const segundos = await obtenerDuracionDescanso(usuario.id);
+  return { usuario, segundos, version: importaciones };
 }
 
 export default function Opciones() {
@@ -29,7 +34,7 @@ export default function Opciones() {
   if (datos === undefined || error) {
     return <EstadoCarga error={error} onReintentar={reintentar} />;
   }
-  const { usuario, segundos } = datos;
+  const { usuario, segundos, version } = datos;
 
   const exportar = async () => {
     if (ocupado.current) return;
@@ -60,7 +65,7 @@ export default function Opciones() {
         ]}
       >
         <DuracionDescanso
-          key={usuario.id}
+          key={`${usuario.id}-${version}`}
           ref={duracion}
           usuario={usuario}
           inicial={segundos}
@@ -83,6 +88,21 @@ export default function Opciones() {
             </Text>
           )}
           <Boton texto="Exportar" variante="contorno" icono="exportar" onPress={exportar} />
+        </View>
+        <View style={styles.separador} />
+        <View style={styles.seccion}>
+          <Text accessibilityRole="header" style={styles.titulo}>
+            Importar datos
+          </Text>
+          <Text style={styles.texto}>Abre un archivo creado con simpleGym.</Text>
+          <ImportarDatos
+            texto="Importar"
+            antes={() => duracion.current?.guardarPendiente()}
+            onImportado={() => {
+              importaciones += 1;
+              reintentar();
+            }}
+          />
         </View>
       </ScrollView>
     </View>

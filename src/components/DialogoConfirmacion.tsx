@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colores, fuentes, medidas, tamanos } from '../theme';
@@ -34,7 +34,10 @@ export function DialogoConfirmacion({
       navigationBarTranslucent
       onRequestClose={onCancelar}
     >
-      <View style={[styles.velo, { paddingTop: insets.top }]}>
+      <KeyboardAvoidingView
+        behavior="padding"
+        style={[styles.velo, { paddingTop: insets.top }]}
+      >
         <View
           accessibilityViewIsModal
           style={[styles.panel, { paddingBottom: insets.bottom + medidas.margen }]}
@@ -50,7 +53,7 @@ export function DialogoConfirmacion({
           <Boton texto={textoConfirmar} onPress={onConfirmar} />
           <Boton texto={textoCancelar} variante="texto" onPress={onCancelar} />
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
