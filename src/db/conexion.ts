@@ -22,6 +22,15 @@ function baseDeDatos() {
   return conexion;
 }
 
+// Los cambios en los datos de un usuario que se exportan actualizan su fecha.
+export async function marcarCambio(db: SQLiteDatabase, usuarioId: string): Promise<void> {
+  await db.runAsync(
+    'UPDATE usuario SET ultimo_cambio = ? WHERE id = ?',
+    new Date().toISOString(),
+    usuarioId
+  );
+}
+
 // Toda lectura y escritura pasa por aquí, de una en una y en orden de llamada: así ninguna consulta
 // ajena entra en una transacción. No se anida: la tarea interior esperaría a la exterior para siempre.
 export function enCola<T>(tarea: (db: SQLiteDatabase) => Promise<T>): Promise<T> {

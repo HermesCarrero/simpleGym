@@ -6,6 +6,7 @@ const trazos = {
   cerrar: 'M6 6l12 12M18 6L6 18',
   lapiz: 'M4 20h4L19 9l-4-4L4 16v4z',
   marca: 'M5 12l5 5L20 7',
+  pesa: 'M3 10v4M6 7v10M6 12h12M18 7v10M21 10v4',
   papelera: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13',
   reloj: 'M12 8v5l3 2M9 2h6M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16z',
   siguiente: 'M9 5l7 7-7 7',
