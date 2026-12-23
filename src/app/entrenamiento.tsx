@@ -1,7 +1,8 @@
 import { Redirect, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
+  AppState,
   KeyboardAvoidingView,
   Linking,
   ScrollView,
@@ -38,7 +39,7 @@ import {
   type EjercicioEnCurso,
   type Serie,
 } from '../db';
-import { sincronizarAviso } from '../lib/descanso';
+import { hayPermisoDeAviso, sincronizarAviso } from '../lib/descanso';
 import { colores, coloresUsuario, fuentes, medidas, tamanos } from '../theme';
 
 async function leerEntrenamiento() {
@@ -78,6 +79,20 @@ export default function Entrenamiento() {
   const ocupado = useRef(false);
   // Problema con el aviso del descanso: sin permiso, o el texto del error.
   const [aviso, setAviso] = useState<{ usuarioId: string; error?: string }>();
+  const sinPermiso = aviso !== undefined && !aviso.error;
+
+  // Al volver de los ajustes con el permiso concedido, el mensaje sobra: el aviso ya está programado.
+  useEffect(() => {
+    if (!sinPermiso) return;
+    const escucha = AppState.addEventListener('change', (estado) => {
+      if (estado !== 'active') return;
+      hayPermisoDeAviso().then(
+        (permiso) => permiso && setAviso((antes) => (antes?.error ? antes : undefined)),
+        () => {}
+      );
+    });
+    return () => escucha.remove();
+  }, [sinPermiso]);
 
   if (datos === null) return <Redirect href="/usuarios" />;
   if (datos === undefined) return <EstadoCarga error={error} onReintentar={reintentar} />;

@@ -13,6 +13,8 @@ async function actualizarAviso(usuarioId: string): Promise<boolean> {
   const usuario = await obtenerDescanso(usuarioId);
   if (!usuario?.descanso || usuario.descanso.fin <= Date.now()) {
     await Notifications.cancelScheduledNotificationAsync(usuarioId);
+    // Usuario borrado: tampoco queda a la vista el que ya había sonado.
+    if (!usuario) await Notifications.dismissNotificationAsync(usuarioId);
     return false;
   }
   // Sin sound: el canal usa el sonido por defecto.
@@ -39,7 +41,12 @@ async function actualizarAviso(usuarioId: string): Promise<boolean> {
   return true;
 }
 
-// Llamar después de cada cambio en el descanso de un usuario, también al borrarlo.
+export async function hayPermisoDeAviso(): Promise<boolean> {
+  const { status } = await Notifications.getPermissionsAsync();
+  return status === PermissionStatus.GRANTED;
+}
+
+// Llamar después de cada cambio en el descanso de un usuario, también al renombrarlo o borrarlo.
 // false: hay un descanso activo, pero no hay permiso para avisar.
 export async function sincronizarAviso(usuarioId: string): Promise<boolean> {
   // De una en una: una lectura antigua no puede programar después de una cancelación.

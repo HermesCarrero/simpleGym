@@ -29,7 +29,12 @@ export default function EditarUsuario() {
       titulo="Editar usuario"
       textoGuardar="Guardar cambios"
       inicial={usuario}
-      onGuardar={(datos) => editarUsuario(id, datos)}
+      onGuardar={async (datos) => {
+        const resultado = await editarUsuario(id, datos);
+        // El aviso programado lleva el nombre.
+        if (resultado.ok) sincronizarAviso(id).catch(() => {});
+        return resultado;
+      }}
       onBorrar={async () => {
         await borrarUsuario(id);
         // El usuario ya está borrado: un fallo del aviso no es un fallo del borrado.
