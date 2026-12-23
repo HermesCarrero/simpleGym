@@ -80,7 +80,10 @@ export function FormularioUsuario({ titulo, textoGuardar, inicial, onGuardar, on
     <View style={styles.pantalla}>
       <Cabecera color={coloresUsuario[color]} titulo={titulo} onAtras={() => router.back()} />
       <KeyboardAvoidingView behavior="padding" style={styles.pantalla}>
-        <ScrollView contentContainerStyle={styles.contenido} keyboardShouldPersistTaps="handled">
+        <ScrollView
+          contentContainerStyle={[styles.contenido, { paddingBottom: insets.bottom + 12 }]}
+          keyboardShouldPersistTaps="handled"
+        >
           <View style={styles.grupo}>
             <Text style={styles.rotulo}>Nombre</Text>
             <TextInput
@@ -131,24 +134,24 @@ export function FormularioUsuario({ titulo, textoGuardar, inicial, onGuardar, on
               })}
             </View>
           </View>
+          <View style={styles.pie}>
+            {fallo && (
+              <Text accessibilityRole="alert" style={styles.error}>
+                {fallo}
+              </Text>
+            )}
+            <Boton texto={textoGuardar} onPress={guardar} desactivado={ocupado} />
+            {onBorrar && (
+              <Boton
+                texto="Borrar usuario"
+                variante="contorno"
+                icono="papelera"
+                onPress={() => setConfirmando(true)}
+                desactivado={ocupado}
+              />
+            )}
+          </View>
         </ScrollView>
-        <View style={[styles.pie, { paddingBottom: insets.bottom + 12 }]}>
-          {fallo && (
-            <Text accessibilityRole="alert" style={styles.error}>
-              {fallo}
-            </Text>
-          )}
-          <Boton texto={textoGuardar} onPress={guardar} desactivado={ocupado} />
-          {onBorrar && (
-            <Boton
-              texto="Borrar usuario"
-              variante="contorno"
-              icono="papelera"
-              onPress={() => setConfirmando(true)}
-              desactivado={ocupado}
-            />
-          )}
-        </View>
       </KeyboardAvoidingView>
       <DialogoConfirmacion
         visible={confirmando}
@@ -167,7 +170,7 @@ export function FormularioUsuario({ titulo, textoGuardar, inicial, onGuardar, on
 
 const styles = StyleSheet.create({
   pantalla: { flex: 1, backgroundColor: colores.fondo },
-  contenido: { padding: medidas.margen, gap: 24 },
+  contenido: { flexGrow: 1, padding: medidas.margen, gap: 24 },
   grupo: { gap: 8 },
   rotulo: { color: colores.tinta, fontFamily: fuentes.textoFuerte, fontSize: tamanos.texto },
   campo: {
@@ -191,7 +194,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   nombreColor: { color: colores.tinta, fontFamily: fuentes.texto, fontSize: tamanos.nota },
-  pie: { paddingHorizontal: medidas.margen, paddingTop: 8, gap: 8 },
+  // Dentro del scroll y no fijo: sobre el teclado taparía el campo.
+  pie: { marginTop: 'auto', gap: 8 },
   texto: { color: colores.tinta, fontFamily: fuentes.texto, fontSize: tamanos.texto },
   error: { color: colores.error, fontFamily: fuentes.textoMedio, fontSize: tamanos.texto },
 });
