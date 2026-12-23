@@ -61,7 +61,11 @@ type Fila = {
 };
 
 // condicion: texto fijo de src/db sobre `e`; los valores van en parámetros. Interna de src/db.
-export async function leerEntrenamientos(db: SQLiteDatabase, condicion: string, ...parametros: string[]) {
+export async function leerEntrenamientos(
+  db: SQLiteDatabase,
+  condicion: string,
+  ...parametros: string[]
+) {
   const filas = await db.getAllAsync<Fila>(
     `SELECT e.id AS entrenamientoId, e.inicio, e.descanso_segundos AS descansoSegundos,
             ee.id AS ejercicioId, ee.ejercicio_id AS registradoId, ej.nombre,

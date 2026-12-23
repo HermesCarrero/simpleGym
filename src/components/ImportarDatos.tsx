@@ -212,7 +212,7 @@ function Dialogo({
       )}
       {actual && (
         <Text style={styles.texto}>
-          Sus datos se sustituyen por los del archivo. No se puede deshacer.
+          Los datos de {actual.nombre} se sustituyen por los del archivo. No se puede deshacer.
         </Text>
       )}
       {actual && entrenamientos > 0 && (

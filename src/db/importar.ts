@@ -183,9 +183,11 @@ export function importarDatos(
         }
 
         // Si lo que queda no es lo del archivo, los datos han cambiado ahora.
+        // Tampoco vale una fecha futura: haría pasar por antiguos los archivos siguientes.
+        const ahora = new Date().toISOString();
         const cambio =
-          limpio !== datos.usuario.nombre || conservados.length > 0
-            ? new Date().toISOString()
+          limpio !== datos.usuario.nombre || conservados.length > 0 || ultimoCambio > ahora
+            ? ahora
             : ultimoCambio;
         // La fila no se borra: lleva el descanso en marcha.
         const valores = [limpio, normalizarNombre(limpio), color, descansoSegundos, cambio, id];

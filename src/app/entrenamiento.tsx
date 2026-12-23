@@ -77,6 +77,23 @@ export default function Entrenamiento() {
   const [aGuardar, setAGuardar] = useState<AGuardar>();
   const [quitando, setQuitando] = useState<{ usuarioId: string; ejercicio: EjercicioEnCurso }>();
   const ocupado = useRef(false);
+
+  // Importar los datos del usuario rehace sus series: un cambio pendiente de una que ya no está
+  // no se podría guardar nunca.
+  useEffect(() => {
+    if (!datos?.entrenamiento) return;
+    const series = new Set(
+      datos.entrenamiento.ejercicios.flatMap((e) => e.series.map((serie) => serie.id))
+    );
+    const antes = Object.entries(sinEscribir.current);
+    const quedan = antes.filter(
+      ([, p]) => p.usuarioId !== datos.usuario.id || series.has(p.serieId)
+    );
+    if (quedan.length === antes.length) return;
+    sinEscribir.current = Object.fromEntries(quedan);
+    setPendientes(sinEscribir.current);
+  }, [datos]);
+
   // Problema con el aviso del descanso: sin permiso, o el texto del error.
   const [aviso, setAviso] = useState<{ usuarioId: string; error?: string }>();
   const sinPermiso = aviso !== undefined && !aviso.error;
