@@ -10,6 +10,8 @@ export type DatosUsuario = { nombre: string; color: ColorUsuario };
 export type ResultadoUsuario =
   | { ok: true; usuario: Usuario }
   | { ok: false; error: 'vacio' | 'repetido' };
+// inicio: hora local 'YYYY-MM-DDTHH:mm:ss', sin zona.
+export type EntrenamientoEnCurso = { id: string; inicio: string };
 
 let conexion: Promise<SQLiteDatabase> | null = null;
 
@@ -115,5 +117,37 @@ export async function obtenerUltimoUsuario(): Promise<Usuario | null> {
     `SELECT u.id, u.nombre, u.color FROM ajuste a
      JOIN usuario u ON u.id = a.valor
      WHERE a.clave = 'ultimo_usuario'`
+  );
+}
+
+export async function obtenerEntrenamientoEnCurso(
+  usuarioId: string
+): Promise<EntrenamientoEnCurso | null> {
+  const db = await baseDeDatos();
+  return db.getFirstAsync<EntrenamientoEnCurso>(
+    "SELECT id, inicio FROM entrenamiento WHERE usuario_id = ? AND estado = 'en_curso'",
+    usuarioId
+  );
+}
+
+// Si ya hay uno en curso, se conserva.
+export async function crearEntrenamiento(usuarioId: string): Promise<void> {
+  const db = await baseDeDatos();
+  await db.runAsync(
+    `INSERT INTO entrenamiento (id, usuario_id, inicio, estado)
+     VALUES (?, ?, strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime'), 'en_curso')
+     ON CONFLICT (usuario_id) WHERE estado = 'en_curso' DO NOTHING`,
+    randomUUID(),
+    usuarioId
+  );
+}
+
+// Sus ejercicios y series se borran en cascada.
+export async function descartarEntrenamiento(usuarioId: string, id: string): Promise<void> {
+  const db = await baseDeDatos();
+  await db.runAsync(
+    "DELETE FROM entrenamiento WHERE id = ? AND usuario_id = ? AND estado = 'en_curso'",
+    id,
+    usuarioId
   );
 }

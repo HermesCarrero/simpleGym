@@ -7,13 +7,20 @@ const trazos = {
   lapiz: 'M4 20h4L19 9l-4-4L4 16v4z',
   marca: 'M5 12l5 5L20 7',
   papelera: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13',
+  reloj: 'M12 8v5l3 2M9 2h6M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16z',
+  siguiente: 'M9 5l7 7-7 7',
+  ajustes: 'M4 7h10M18 7h2M16 5v4M4 17h4M12 17h8M10 15v4',
+  usuarios:
+    'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7M18 15a7 7 0 0 1 4 6',
 };
 
 export type NombreIcono = keyof typeof trazos;
 
-export function Icono({ nombre, color }: { nombre: NombreIcono; color: string }) {
+type Props = { nombre: NombreIcono; color: string; tamano?: number };
+
+export function Icono({ nombre, color, tamano = 24 }: Props) {
   return (
-    <Svg width={24} height={24} viewBox="0 0 24 24" fill="none">
+    <Svg width={tamano} height={tamano} viewBox="0 0 24 24" fill="none">
       <Path
         d={trazos[nombre]}
         stroke={color}
