@@ -1,32 +1,33 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 
 import { colores, fuentes, medidas, tamanos } from '../theme';
 
 type Props = {
   valor: number;
+  /** Al cambiar, la rueda vuelve a `valor` aunque sea el mismo de antes. */
+  recolocar: number;
   maximo: number;
   /** Texto visible bajo la rueda. */
   unidad: string;
   etiqueta: string;
+  /** También mientras gira: no debe repintar en cada llamada. */
   onCambio: (valor: number) => void;
 };
 
 const ALTO = medidas.filaRueda;
 
 /** Rueda vertical de 0 a `maximo`: el número del centro es el elegido. */
-export function Rueda({ valor, maximo, unidad, etiqueta, onCambio }: Props) {
+export function Rueda({ valor, recolocar, maximo, unidad, etiqueta, onCambio }: Props) {
   const lista = useRef<ScrollViewInstance>(null);
   // El número que está en el centro, también mientras se gira.
   const actual = useRef(valor);
-  const [centro, setCentro] = useState(valor);
 
   const colocar = () => lista.current?.scrollTo({ y: actual.current * ALTO, animated: false });
 
   const elegir = (nuevo: number) => {
     if (nuevo === actual.current) return;
     actual.current = nuevo;
-    setCentro(nuevo);
     onCambio(nuevo);
   };
 
@@ -34,9 +35,8 @@ export function Rueda({ valor, maximo, unidad, etiqueta, onCambio }: Props) {
   useEffect(() => {
     if (valor === actual.current) return;
     actual.current = valor;
-    setCentro(valor);
     colocar();
-  }, [valor]);
+  }, [valor, recolocar]);
 
   const limitar = (n: number) => Math.min(maximo, Math.max(0, n));
 
@@ -46,7 +46,7 @@ export function Rueda({ valor, maximo, unidad, etiqueta, onCambio }: Props) {
         accessible
         accessibilityRole="adjustable"
         accessibilityLabel={etiqueta}
-        accessibilityValue={{ text: String(centro) }}
+        accessibilityValue={{ text: String(valor) }}
         accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
         onAccessibilityAction={({ nativeEvent }) => {
           const paso = nativeEvent.actionName === 'increment' ? 1 : -1;
@@ -61,7 +61,6 @@ export function Rueda({ valor, maximo, unidad, etiqueta, onCambio }: Props) {
           nestedScrollEnabled
           showsVerticalScrollIndicator={false}
           snapToInterval={ALTO}
-          decelerationRate="fast"
           scrollEventThrottle={16}
           onContentSizeChange={colocar}
           onScroll={({ nativeEvent }) =>
@@ -70,15 +69,15 @@ export function Rueda({ valor, maximo, unidad, etiqueta, onCambio }: Props) {
         >
           {Array.from({ length: maximo + 1 }, (_, n) => (
             <View key={n} style={styles.fila}>
-              <Text
-                maxFontSizeMultiplier={1}
-                style={[styles.cifra, n !== centro && styles.vecina]}
-              >
+              <Text maxFontSizeMultiplier={1} style={styles.cifra}>
                 {String(n).padStart(2, '0')}
               </Text>
             </View>
           ))}
         </ScrollView>
+        {/* Atenúan a los vecinos sin repintar los números al girar. */}
+        <View style={[styles.velo, styles.veloArriba]} />
+        <View style={[styles.velo, styles.veloAbajo]} />
       </View>
       <Text style={styles.unidad}>{unidad}</Text>
     </View>
@@ -91,7 +90,17 @@ const styles = StyleSheet.create({
   contenido: { paddingVertical: ALTO },
   fila: { height: ALTO, alignItems: 'center', justifyContent: 'center' },
   cifra: { color: colores.tinta, fontFamily: fuentes.tituloFuerte, fontSize: tamanos.cifraRueda },
-  vecina: { opacity: 0.3, fontSize: tamanos.cifraRuedaVecina },
+  velo: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    height: ALTO,
+    backgroundColor: colores.fondo,
+    opacity: 0.7,
+    pointerEvents: 'none',
+  },
+  veloArriba: { top: 0 },
+  veloAbajo: { bottom: 0 },
   unidad: {
     color: colores.textoSuave,
     fontFamily: fuentes.texto,

@@ -12,7 +12,9 @@ const RAPIDOS = [60, 90, 120, 180];
 const PARADA_MS = 300;
 
 export function DuracionDescanso({ usuario, inicial }: { usuario: Usuario; inicial: number }) {
+  // Se pone al día al parar la rueda: repintar mientras gira la hace ir a saltos.
   const [segundos, setSegundos] = useState(inicial);
+  const [recolocar, setRecolocar] = useState(0);
   const [fallo, setFallo] = useState(false);
   const elegido = useRef(inicial);
   const espera = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -29,10 +31,12 @@ export function DuracionDescanso({ usuario, inicial }: { usuario: Usuario; inici
 
   const cambiar = (nuevo: number) => {
     elegido.current = nuevo;
-    setSegundos(nuevo);
     porGuardar.current = true;
     clearTimeout(espera.current);
-    espera.current = setTimeout(guardar, PARADA_MS);
+    espera.current = setTimeout(() => {
+      setSegundos(elegido.current);
+      guardar();
+    }, PARADA_MS);
   };
 
   // Al salir justo después de girar, se guarda sin esperar.
@@ -55,6 +59,7 @@ export function DuracionDescanso({ usuario, inicial }: { usuario: Usuario; inici
       <View style={styles.ruedas}>
         <Rueda
           valor={Math.floor(segundos / 60)}
+          recolocar={recolocar}
           maximo={99}
           unidad="min"
           etiqueta="Minutos"
@@ -62,6 +67,7 @@ export function DuracionDescanso({ usuario, inicial }: { usuario: Usuario; inici
         />
         <Rueda
           valor={segundos % 60}
+          recolocar={recolocar}
           maximo={59}
           unidad="s"
           etiqueta="Segundos"
@@ -90,7 +96,9 @@ export function DuracionDescanso({ usuario, inicial }: { usuario: Usuario; inici
               accessibilityRole="button"
               accessibilityState={{ selected: activo }}
               onPress={() => {
-                cambiar(rapido);
+                elegido.current = rapido;
+                setSegundos(rapido);
+                setRecolocar((n) => n + 1);
                 guardar();
               }}
               style={({ pressed }) => [

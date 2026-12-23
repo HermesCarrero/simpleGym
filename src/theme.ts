@@ -57,7 +57,6 @@ export const tamanos = {
   ejerciciosGuardado: 18,
   cifraGuardada: 23,
   cifraRueda: 76,
-  cifraRuedaVecina: 48,
   rapido: 17,
   cuentaBarra: 50,
   cuentaPestana: 20,
