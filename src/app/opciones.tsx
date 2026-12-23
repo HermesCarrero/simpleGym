@@ -26,7 +26,7 @@ async function leerOpciones() {
 export default function Opciones() {
   const insets = useSafeAreaInsets();
   const { datos, error, reintentar } = useCarga(leerOpciones);
-  const [fallo, setFallo] = useState(false);
+  const [fallo, setFallo] = useState<string>();
   const [guardado, setGuardado] = useState(false);
   const duracion = useRef<DuracionDescansoRef>(null);
   const ocupado = useRef(false);
@@ -37,16 +37,16 @@ export default function Opciones() {
   }
   const { usuario, segundos, version } = datos;
 
-  const exportar = async (tarea: () => Promise<void>) => {
+  const exportar = async (tarea: () => Promise<void>, mensaje: string) => {
     if (ocupado.current) return;
     ocupado.current = true;
-    setFallo(false);
+    setFallo(undefined);
     setGuardado(false);
     try {
       duracion.current?.guardarPendiente();
       await tarea();
     } catch {
-      setFallo(true);
+      setFallo(mensaje);
     } finally {
       ocupado.current = false;
     }
@@ -86,7 +86,7 @@ export default function Opciones() {
           </Text>
           {fallo && (
             <Text accessibilityRole="alert" style={styles.error}>
-              No se han podido exportar los datos. Inténtalo de nuevo.
+              {fallo}
             </Text>
           )}
           {guardado && (
@@ -98,13 +98,23 @@ export default function Opciones() {
             texto="Guardar en el móvil"
             variante="contorno"
             icono="importar"
-            onPress={() => exportar(async () => setGuardado(await guardarEnMovil(usuario.id)))}
+            onPress={() =>
+              exportar(
+                async () => setGuardado(await guardarEnMovil(usuario.id)),
+                'No se ha podido guardar el archivo. Si se ha creado, puede estar incompleto. Inténtalo de nuevo.'
+              )
+            }
           />
           <Boton
             texto="Compartir"
             variante="contorno"
             icono="exportar"
-            onPress={() => exportar(() => compartirDatos(usuario.id))}
+            onPress={() =>
+              exportar(
+                () => compartirDatos(usuario.id),
+                'No se han podido exportar los datos. Inténtalo de nuevo.'
+              )
+            }
           />
         </View>
         <View style={styles.separador} />
