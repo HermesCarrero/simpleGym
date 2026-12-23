@@ -56,6 +56,7 @@ async function actualizarAviso(usuarioId: string): Promise<boolean> {
       body: ejercicio,
       android: {
         channelId: CANAL,
+        smallIcon: 'notificacion',
         category: AndroidCategory.ALARM,
         visibility: AndroidVisibility.PUBLIC,
         loopSound: true,
