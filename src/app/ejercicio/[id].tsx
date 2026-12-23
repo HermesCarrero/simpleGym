@@ -49,6 +49,7 @@ export default function FichaEjercicio() {
 
   const guardar = async () => {
     if (ocupado.current || nombre === undefined) return;
+    if (nombre === ejercicio.nombre) return cerrar();
     ocupado.current = true;
     setErrorNombre(undefined);
     try {
