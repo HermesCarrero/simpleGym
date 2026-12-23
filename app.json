@@ -14,9 +14,8 @@
       "package": "com.simplegym.app",
       "allowBackup": false,
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#f2b705",
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
@@ -58,8 +57,28 @@
       "expo-sharing",
       "expo-font",
       "expo-router",
-      "expo-splash-screen",
-      "react-native-notify-kit"
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#f2b705",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200
+        }
+      ],
+      [
+        "react-native-notify-kit",
+        {
+          "android": {
+            "icons": [
+              {
+                "name": "notificacion",
+                "path": "./assets/notificacion.png",
+                "type": "small"
+              }
+            ]
+          }
+        }
+      ]
     ]
   }
 }
