@@ -34,12 +34,17 @@ export const fuentes = {
 };
 
 export const tamanos = {
+  nombreMenu: 68,
   tituloPantalla: 44,
   tituloCabecera: 38,
   nombreTarjeta: 38,
   campo: 20,
   tituloDialogo: 32,
+  tituloEnCurso: 30,
   tituloSeccion: 27,
+  botonGrande: 22,
+  botonContinuar: 21,
+  fila: 19,
   boton: 18,
   texto: 16,
   nota: 15,
@@ -51,4 +56,10 @@ export const medidas = {
   radioDialogo: 16,
   margen: 20,
   zonaTactil: 48,
+  cabeceraMenu: 250,
+  discoMenu: 330,
+  botonGrande: 76,
+  botonContinuar: 64,
+  fila: 76,
+  iconoFila: 26,
 };

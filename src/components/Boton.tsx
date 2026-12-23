@@ -11,6 +11,8 @@ type Props = {
   color?: string;
   icono?: NombreIcono;
   desactivado?: boolean;
+  alto?: number;
+  tamanoTexto?: number;
 };
 
 export function Boton({
@@ -20,6 +22,8 @@ export function Boton({
   color = colores.tinta,
   icono,
   desactivado = false,
+  alto,
+  tamanoTexto = tamanos.boton,
 }: Props) {
   const colorTexto = variante === 'principal' ? colores.fondo : colores.tinta;
   return (
@@ -30,6 +34,7 @@ export function Boton({
       onPress={onPress}
       style={({ pressed }) => [
         styles.boton,
+        alto !== undefined && { minHeight: alto },
         variante === 'principal' && { backgroundColor: color },
         variante === 'contorno' && styles.contorno,
         pressed && styles.pulsado,
@@ -37,7 +42,7 @@ export function Boton({
       ]}
     >
       {icono && <Icono nombre={icono} color={colorTexto} />}
-      <Text style={[styles.texto, { color: colorTexto }]}>{texto}</Text>
+      <Text style={[styles.texto, { color: colorTexto, fontSize: tamanoTexto }]}>{texto}</Text>
     </Pressable>
   );
 }
@@ -56,5 +61,5 @@ const styles = StyleSheet.create({
   contorno: { borderWidth: 2, borderColor: colores.tinta },
   pulsado: { opacity: 0.7 },
   desactivado: { opacity: 0.4 },
-  texto: { fontFamily: fuentes.textoFuerte, fontSize: tamanos.boton, textAlign: 'center' },
+  texto: { fontFamily: fuentes.textoFuerte, textAlign: 'center' },
 });
