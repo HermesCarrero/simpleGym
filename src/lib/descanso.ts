@@ -34,7 +34,6 @@ async function actualizarAviso(usuarioId: string): Promise<boolean> {
   const { fin, ejercicio } = usuario.descanso;
   // Terminado solo: la alarma sigue sonando hasta que se pare.
   if (fin <= Date.now()) return false;
-  await Notifications.deleteNotificationChannelAsync('descanso');
   // El canal lo crea expo-notifications: el de notify-kit usa el volumen de notificaciones.
   await Notifications.setNotificationChannelAsync(CANAL, {
     name: 'Alarma del descanso',
