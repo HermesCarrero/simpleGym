@@ -23,6 +23,8 @@ export default function Usuarios() {
     setFallo(false);
     try {
       await elegirUsuario(id);
+      // Desde un entrenamiento, la lista está encima: se vacía la pila para no duplicar el menú.
+      if (router.canDismiss()) router.dismissAll();
       router.replace('/menu');
     } catch {
       eligiendo.current = false;

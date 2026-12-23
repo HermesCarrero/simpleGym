@@ -99,11 +99,6 @@ export default function Entrenamiento() {
     ejecutar(() => elegirUsuario(id), 'No se ha podido cambiar de usuario. Inténtalo de nuevo.');
   };
 
-  const otroUsuario = () => {
-    if (router.canDismiss()) router.dismissAll();
-    router.replace('/usuarios');
-  };
-
   const quitar = async (usuarioId: string, ejercicio: EjercicioEnCurso) => {
     await quitarEjercicio(usuarioId, ejercicio.id);
     olvidar(ejercicio.series.map((serie) => serie.id));
@@ -157,7 +152,7 @@ export default function Entrenamiento() {
           usuarios={usuarios}
           activoId={usuario.id}
           onElegir={cambiarUsuario}
-          onOtro={otroUsuario}
+          onOtro={() => router.navigate('/usuarios')}
         />
       </View>
       {(error || fallo || sinGuardar.length > 0) && (
