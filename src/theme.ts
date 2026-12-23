@@ -9,6 +9,7 @@ export const colores = {
   velo: 'rgba(15,17,22,0.68)',
   error: '#b91c24',
   discoCentro: '#c9ced6',
+  lineaDescanso: '#4a4f59',
 };
 
 export const coloresUsuario = {
@@ -55,6 +56,10 @@ export const tamanos = {
   diaGuardado: 46,
   ejerciciosGuardado: 18,
   cifraGuardada: 23,
+  cifraRueda: 76,
+  rapido: 17,
+  cuentaBarra: 50,
+  cuentaPestana: 20,
 };
 
 export const medidas = {
@@ -75,4 +80,6 @@ export const medidas = {
   filaGuardado: 104,
   columnaFecha: 58,
   tarjetaUsuario: 116,
+  filaRueda: 84,
+  lineaDescanso: 6,
 };

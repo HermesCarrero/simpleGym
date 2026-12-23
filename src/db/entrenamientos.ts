@@ -1,7 +1,7 @@
 import { randomUUID } from 'expo-crypto';
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import { enCola, marcarCambio } from './conexion';
+import { enCola, marcarCambio, quitarDescanso } from './conexion';
 import { limpiarNombre, normalizarNombre } from './normalizar';
 import type { Usuario } from './usuarios';
 
@@ -245,6 +245,7 @@ export function guardarEntrenamiento(usuarioId: string, id: string): Promise<voi
          WHERE id = ?`,
         id
       );
+      await quitarDescanso(db, usuarioId);
       await marcarCambio(db, usuarioId);
     })
   );
@@ -275,13 +276,16 @@ export function crearEntrenamiento(usuarioId: string): Promise<void> {
 
 // Sus ejercicios y series se borran en cascada.
 export function descartarEntrenamiento(usuarioId: string, id: string): Promise<void> {
-  return enCola(async (db) => {
-    await db.runAsync(
-      "DELETE FROM entrenamiento WHERE id = ? AND usuario_id = ? AND estado = 'en_curso'",
-      id,
-      usuarioId
-    );
-  });
+  return enCola((db) =>
+    db.withTransactionAsync(async () => {
+      await db.runAsync(
+        "DELETE FROM entrenamiento WHERE id = ? AND usuario_id = ? AND estado = 'en_curso'",
+        id,
+        usuarioId
+      );
+      await quitarDescanso(db, usuarioId);
+    })
+  );
 }
 
 export function anadirEjercicio(usuarioId: string, nombre: string): Promise<ResultadoEjercicio> {

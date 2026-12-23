@@ -31,6 +31,14 @@ export async function marcarCambio(db: SQLiteDatabase, usuarioId: string): Promi
   );
 }
 
+export async function quitarDescanso(db: SQLiteDatabase, usuarioId: string): Promise<void> {
+  await db.runAsync(
+    `UPDATE usuario SET descanso_inicio = NULL, descanso_fin = NULL, descanso_ejercicio = NULL
+     WHERE id = ?`,
+    usuarioId
+  );
+}
+
 // Toda lectura y escritura pasa por aquí, de una en una y en orden de llamada: así ninguna consulta
 // ajena entra en una transacción. No se anida: la tarea interior esperaría a la exterior para siempre.
 export function enCola<T>(tarea: (db: SQLiteDatabase) => Promise<T>): Promise<T> {

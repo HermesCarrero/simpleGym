@@ -1,9 +1,18 @@
 import { Redirect, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useRef, useState } from 'react';
-import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import {
+  AppState,
+  KeyboardAvoidingView,
+  Linking,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { BarraDescanso } from '../components/BarraDescanso';
 import { Boton } from '../components/Boton';
 import { BotonIcono } from '../components/BotonIcono';
 import { DialogoConfirmacion } from '../components/DialogoConfirmacion';
@@ -15,9 +24,12 @@ import { useCarga } from '../components/useCarga';
 import {
   anadirSerie,
   borrarSerie,
+  cancelarDescanso,
   elegirUsuario,
   guardarEntrenamiento,
   guardarSerie,
+  iniciarDescanso,
+  listarDescansos,
   listarUsuariosEnCurso,
   obtenerEntrenamientoEnCurso,
   obtenerUltimasVeces,
@@ -27,18 +39,20 @@ import {
   type EjercicioEnCurso,
   type Serie,
 } from '../db';
+import { hayPermisoDeAviso, sincronizarAviso } from '../lib/descanso';
 import { colores, coloresUsuario, fuentes, medidas, tamanos } from '../theme';
 
 async function leerEntrenamiento() {
   const usuario = await obtenerUltimoUsuario();
   if (!usuario) return null;
-  const [entrenamiento, usuarios, ultimasVeces] = await Promise.all([
+  const [entrenamiento, usuarios, descansos, ultimasVeces] = await Promise.all([
     obtenerEntrenamientoEnCurso(usuario.id),
     listarUsuariosEnCurso(),
+    listarDescansos(),
     // Es solo una referencia: si falla, se entrena sin ella.
     obtenerUltimasVeces(usuario.id).catch(() => null),
   ]);
-  return { usuario, entrenamiento, usuarios, ultimasVeces };
+  return { usuario, entrenamiento, usuarios, descansos, ultimasVeces };
 }
 
 /** Cambio de una serie que no se ha podido guardar. */
@@ -63,10 +77,26 @@ export default function Entrenamiento() {
   const [aGuardar, setAGuardar] = useState<AGuardar>();
   const [quitando, setQuitando] = useState<{ usuarioId: string; ejercicio: EjercicioEnCurso }>();
   const ocupado = useRef(false);
+  // Problema con el aviso del descanso: sin permiso, o el texto del error.
+  const [aviso, setAviso] = useState<{ usuarioId: string; error?: string }>();
+  const sinPermiso = aviso !== undefined && !aviso.error;
+
+  // Al volver de los ajustes con el permiso concedido, el mensaje sobra: el aviso ya está programado.
+  useEffect(() => {
+    if (!sinPermiso) return;
+    const escucha = AppState.addEventListener('change', (estado) => {
+      if (estado !== 'active') return;
+      hayPermisoDeAviso().then(
+        (permiso) => permiso && setAviso((antes) => (antes?.error ? antes : undefined)),
+        () => {}
+      );
+    });
+    return () => escucha.remove();
+  }, [sinPermiso]);
 
   if (datos === null) return <Redirect href="/usuarios" />;
   if (datos === undefined) return <EstadoCarga error={error} onReintentar={reintentar} />;
-  const { usuario, entrenamiento, usuarios, ultimasVeces } = datos;
+  const { usuario, entrenamiento, usuarios, descansos, ultimasVeces } = datos;
   if (entrenamiento === null) return <Redirect href="/menu" />;
 
   const cambiarPendientes = (
@@ -149,6 +179,29 @@ export default function Entrenamiento() {
     );
   };
 
+  // Sin esperarlo: puede abrir el diálogo de permiso y tardar.
+  const avisar = (usuarioId: string, mensaje: string) => {
+    setAviso(undefined);
+    sincronizarAviso(usuarioId).then(
+      (conPermiso) => {
+        if (!conPermiso) setAviso({ usuarioId });
+      },
+      () => setAviso({ usuarioId, error: mensaje })
+    );
+  };
+
+  const iniciar = (ejercicio: string) =>
+    ejecutar(async () => {
+      await iniciarDescanso(usuario.id, ejercicio);
+      avisar(usuario.id, 'No se ha podido programar el aviso del descanso.');
+    }, 'No se ha podido iniciar el descanso. Inténtalo de nuevo.');
+
+  const cancelar = () =>
+    ejecutar(async () => {
+      await cancelarDescanso(usuario.id);
+      avisar(usuario.id, 'No se ha podido cancelar el aviso del descanso.');
+    }, 'No se ha podido cancelar el descanso. Inténtalo de nuevo.');
+
   const hayPendientes = () => Object.keys(sinEscribir.current).length > 0;
 
   const pedirGuardar = () =>
@@ -189,12 +242,17 @@ export default function Entrenamiento() {
       setFallo('No se ha podido guardar el entrenamiento. Inténtalo de nuevo.');
       return;
     }
+    sincronizarAviso(aGuardar.usuarioId).catch(() => {});
     // El bloqueo no se libera: esta pantalla ya se cierra.
     setAGuardar(undefined);
     router.dismissTo('/menu');
   };
 
   const sinGuardar = Object.values(pendientes);
+  const descanso = descansos[usuario.id];
+  // El de otro usuario no se muestra, ni el de permiso si ya no hay descanso.
+  const avisoVisible =
+    aviso?.usuarioId === usuario.id && (aviso.error || descanso) ? aviso : undefined;
 
   return (
     <View style={styles.pantalla}>
@@ -226,11 +284,12 @@ export default function Entrenamiento() {
         <PestanasUsuarios
           usuarios={usuarios}
           activoId={usuario.id}
+          descansos={descansos}
           onElegir={cambiarUsuario}
           onOtro={() => router.navigate('/usuarios')}
         />
       </View>
-      {(error || fallo || sinGuardar.length > 0) && (
+      {(error || fallo || avisoVisible || sinGuardar.length > 0) && (
         <View style={styles.avisos}>
           {sinGuardar.length > 0 && (
             <>
@@ -257,12 +316,35 @@ export default function Entrenamiento() {
               {fallo}
             </Text>
           )}
+          {avisoVisible && (
+            <>
+              <Text accessibilityRole="alert" style={styles.error}>
+                {avisoVisible.error ??
+                  'simpleGym no tiene permiso para avisarte. La cuenta atrás sigue, pero no sonará al terminar.'}
+              </Text>
+              {!avisoVisible.error && (
+                <Boton
+                  texto="Abrir ajustes"
+                  variante="contorno"
+                  onPress={() =>
+                    Linking.openSettings().catch(() =>
+                      setFallo('No se han podido abrir los ajustes.')
+                    )
+                  }
+                />
+              )}
+            </>
+          )}
         </View>
       )}
       <KeyboardAvoidingView behavior="padding" style={styles.pantalla}>
         <ScrollView
           key={entrenamiento.id} // al cambiar de usuario, empieza arriba
-          contentContainerStyle={[styles.contenido, { paddingBottom: insets.bottom + 12 }]}
+          contentContainerStyle={[
+            styles.contenido,
+            // Con la barra de descanso, el margen del sistema lo pone ella.
+            { paddingBottom: descanso ? 12 : insets.bottom + 12 },
+          ]}
           keyboardShouldPersistTaps="handled"
         >
           {entrenamiento.ejercicios.length === 0 && (
@@ -287,6 +369,7 @@ export default function Entrenamiento() {
                 )
               }
               onQuitar={() => pedirQuitar(ejercicio.id)}
+              onDescanso={() => iniciar(ejercicio.nombre)}
             />
           ))}
           <Boton
@@ -298,6 +381,15 @@ export default function Entrenamiento() {
             }
           />
         </ScrollView>
+        {descanso && (
+          <BarraDescanso
+            key={descanso.fin}
+            descanso={descanso}
+            nombreUsuario={usuario.nombre}
+            onCancelar={cancelar}
+            onFin={() => setAviso(undefined)}
+          />
+        )}
       </KeyboardAvoidingView>
       <DialogoConfirmacion
         visible={quitando !== undefined}
