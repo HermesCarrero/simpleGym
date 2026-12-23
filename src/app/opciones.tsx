@@ -91,7 +91,7 @@ export default function Opciones() {
           )}
           {guardado && (
             <Text accessibilityRole="alert" style={styles.hecho}>
-              Archivo guardado.
+              Archivo guardado en la carpeta elegida.
             </Text>
           )}
           <Boton
@@ -101,7 +101,7 @@ export default function Opciones() {
             onPress={() =>
               exportar(
                 async () => setGuardado(await guardarEnMovil(usuario.id)),
-                'No se ha podido guardar el archivo. Si se ha creado, puede estar incompleto. Inténtalo de nuevo.'
+                'No se ha podido guardar el archivo. Inténtalo de nuevo.'
               )
             }
           />

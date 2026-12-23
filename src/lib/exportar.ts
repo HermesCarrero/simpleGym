@@ -1,10 +1,12 @@
-import { Directory, File, FileMode, Paths } from 'expo-file-system';
-import { ResultCode, startActivityAsync } from 'expo-intent-launcher';
+import { Directory, File, Paths } from 'expo-file-system';
 import { shareAsync } from 'expo-sharing';
 
 import { leerExportacion } from '../db';
 
 const TIPO = 'application/json';
+// Donde se abre la ventana de carpetas. Descargas no: desde Android 11 no deja elegirla entera.
+const DOCUMENTOS =
+  'content://com.android.externalstorage.documents/document/primary%3ADocuments';
 
 const carpeta = () => new Directory(Paths.cache, 'exportar');
 
@@ -41,23 +43,29 @@ export async function compartirDatos(usuarioId: string): Promise<void> {
   await shareAsync(archivo.uri, { mimeType: TIPO });
 }
 
-// Abre la ventana de Android para elegir carpeta y nombre. false: se canceló.
+// Abre la ventana de Android para elegir carpeta y crea ahí el archivo. false: se canceló.
 export async function guardarEnMovil(usuarioId: string): Promise<boolean> {
   const datos = await leerExportacion(usuarioId);
-  const { resultCode, data } = await startActivityAsync('android.intent.action.CREATE_DOCUMENT', {
-    category: 'android.intent.category.OPENABLE',
-    type: TIPO,
-    extra: { 'android.intent.extra.TITLE': nombreDeArchivo(datos.usuario.nombre, new Date()) },
-  });
-  if (resultCode !== ResultCode.Success || !data) {
-    return false;
-  }
-  // Truncate: al elegir un archivo que ya existe y es más largo, no quedan restos del anterior.
-  const archivo = new File(data).open(FileMode.Truncate);
+  let directorio: Directory;
   try {
-    await archivo.writeBytes(new TextEncoder().encode(JSON.stringify(datos)));
-  } finally {
-    archivo.close();
+    directorio = await Directory.pickDirectoryAsync(DOCUMENTOS);
+  } catch (error) {
+    if ((error as { code?: string }).code === 'ERR_PICKER_CANCELLED') {
+      return false;
+    }
+    throw error;
+  }
+  // Si el nombre ya existe, Android le añade un número: no se pisa ninguna copia.
+  const archivo = directorio.createFile(nombreDeArchivo(datos.usuario.nombre, new Date()), TIPO);
+  try {
+    await archivo.write(JSON.stringify(datos));
+  } catch (error) {
+    try {
+      archivo.delete();
+    } catch {
+      // Queda a medias; el fallo se avisa igual.
+    }
+    throw error;
   }
   return true;
 }
