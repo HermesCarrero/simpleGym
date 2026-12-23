@@ -8,6 +8,7 @@ import { FormularioUsuario } from '../../components/FormularioUsuario';
 import { useCarga } from '../../components/useCarga';
 import { borrarUsuario, editarUsuario, obtenerUsuario } from '../../db';
 import { sincronizarAviso } from '../../lib/descanso';
+import { borrarExportaciones } from '../../lib/exportar';
 import { colores, fuentes, medidas, tamanos } from '../../theme';
 
 export default function EditarUsuario() {
@@ -39,6 +40,10 @@ export default function EditarUsuario() {
         await borrarUsuario(id);
         // El usuario ya está borrado: un fallo del aviso no es un fallo del borrado.
         sincronizarAviso(id).catch(() => {});
+        // Tampoco lo es no poder quitar el archivo exportado de la caché.
+        try {
+          borrarExportaciones();
+        } catch {}
       }}
     />
   );
