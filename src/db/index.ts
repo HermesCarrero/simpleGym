@@ -15,9 +15,10 @@ let conexion: Promise<SQLiteDatabase> | null = null;
 
 async function abrir() {
   const db = await openDatabaseAsync('simplegym.db');
-  // Fuera de transacción: dentro, foreign_keys no tiene efecto.
-  await db.execAsync('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
+  // Migrar sin foreign_keys: rehacer una tabla con ellas activas borraría en cascada las que dependen de ella.
+  await db.execAsync('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = OFF;');
   await migrar(db);
+  await db.execAsync('PRAGMA foreign_keys = ON;');
   return db;
 }
 

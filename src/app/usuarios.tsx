@@ -51,7 +51,7 @@ export default function Usuarios() {
               usuario={usuario}
               onElegir={() => elegir(usuario.id)}
               onEditar={() =>
-                router.push({ pathname: '/usuario/[id]', params: { id: usuario.id } })
+                router.navigate({ pathname: '/usuario/[id]', params: { id: usuario.id } })
               }
             />
           ))}
@@ -63,7 +63,11 @@ export default function Usuarios() {
             No se ha podido elegir el usuario. Inténtalo de nuevo.
           </Text>
         )}
-        <Boton texto="Añadir usuario" icono="mas" onPress={() => router.push('/usuario/nuevo')} />
+        <Boton
+          texto="Añadir usuario"
+          icono="mas"
+          onPress={() => router.navigate('/usuario/nuevo')}
+        />
       </View>
     </View>
   );
