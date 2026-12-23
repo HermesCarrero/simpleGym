@@ -1,43 +1,79 @@
 import { PermissionStatus } from 'expo';
 import * as Notifications from 'expo-notifications';
-import { AndroidImportance } from 'expo-notifications';
+import {
+  AndroidAudioContentType,
+  AndroidAudioUsage,
+  AndroidImportance,
+  AndroidNotificationVisibility,
+} from 'expo-notifications';
+import notifee, {
+  AlarmType,
+  AndroidCategory,
+  AndroidVisibility,
+  TriggerType,
+} from 'react-native-notify-kit';
 
 import { obtenerDescanso } from '../db';
 
-const CANAL = 'descanso';
+// Un canal no cambia de sonido una vez creado: si cambia, lleva otro identificador.
+const CANAL = 'alarma';
+
+// Parar lo resuelve Android; sin este manejador, la librería avisa de que falta.
+notifee.onBackgroundEvent(async () => {});
 
 let cola: Promise<unknown> = Promise.resolve();
 
-// Deja el aviso como dice la base de datos. true si hay un descanso activo.
+// Deja la alarma como dice la base de datos. true si hay un descanso activo.
 async function actualizarAviso(usuarioId: string): Promise<boolean> {
   const usuario = await obtenerDescanso(usuarioId);
-  if (!usuario?.descanso || usuario.descanso.fin <= Date.now()) {
-    await Notifications.cancelScheduledNotificationAsync(usuarioId);
-    // Usuario borrado: tampoco queda a la vista el que ya había sonado.
-    if (!usuario) await Notifications.dismissNotificationAsync(usuarioId);
+  // Cancelado o usuario borrado: quita la programada y la que esté sonando.
+  if (!usuario?.descanso) {
+    await notifee.cancelNotification(usuarioId);
     return false;
   }
-  // Sin sound: el canal usa el sonido por defecto.
+  const { fin, ejercicio } = usuario.descanso;
+  // Terminado solo: la alarma sigue sonando hasta que se pare.
+  if (fin <= Date.now()) return false;
+  await Notifications.deleteNotificationChannelAsync('descanso');
+  // El canal lo crea expo-notifications: el de notify-kit usa el volumen de notificaciones.
   await Notifications.setNotificationChannelAsync(CANAL, {
-    name: 'Descanso',
-    importance: AndroidImportance.HIGH,
+    name: 'Alarma del descanso',
+    importance: AndroidImportance.MAX,
+    audioAttributes: {
+      usage: AndroidAudioUsage.ALARM,
+      contentType: AndroidAudioContentType.SONIFICATION,
+    },
+    lockscreenVisibility: AndroidNotificationVisibility.PUBLIC,
     enableVibrate: true,
     vibrationPattern: [0, 500, 250, 500],
   });
-  // Un aviso por usuario: con el mismo identificador, sustituye al anterior.
-  await Notifications.scheduleNotificationAsync({
-    identifier: usuarioId,
-    content: {
+  // Una alarma por usuario: con el mismo identificador, sustituye a la anterior.
+  // Si aún sonaba el descanso anterior, se calla.
+  await notifee.cancelNotification(usuarioId);
+  await notifee.createTriggerNotification(
+    {
+      id: usuarioId,
       title: `Descanso de ${usuario.nombre} terminado`,
-      body: usuario.descanso.ejercicio,
+      body: ejercicio,
+      android: {
+        channelId: CANAL,
+        category: AndroidCategory.ALARM,
+        visibility: AndroidVisibility.PUBLIC,
+        loopSound: true,
+        lightUpScreen: true,
+        timeoutAfter: 5 * 60 * 1000,
+        autoCancel: true,
+        pressAction: { id: 'default' },
+        actions: [{ title: 'Parar', pressAction: { id: 'parar' } }],
+      },
     },
-    trigger: {
-      type: Notifications.SchedulableTriggerInputTypes.DATE,
-      date: usuario.descanso.fin,
-      channelId: CANAL,
-      delivery: 'alarmClock',
-    },
-  });
+    {
+      type: TriggerType.TIMESTAMP,
+      // La librería rechaza una hora pasada, y el descanso puede acabar mientras tanto.
+      timestamp: Math.max(fin, Date.now() + 1000),
+      alarmManager: { type: AlarmType.SET_ALARM_CLOCK },
+    }
+  );
   return true;
 }
 
