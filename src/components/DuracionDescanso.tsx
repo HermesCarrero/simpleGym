@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { guardarDuracionDescanso, type Usuario } from '../db';
@@ -11,7 +11,11 @@ const RAPIDOS = [60, 90, 120, 180];
 // Sin cambios durante este tiempo, la rueda se da por parada.
 const PARADA_MS = 300;
 
-export function DuracionDescanso({ usuario, inicial }: { usuario: Usuario; inicial: number }) {
+export type DuracionDescansoRef = { guardarPendiente: () => void };
+
+type Props = { usuario: Usuario; inicial: number; ref?: Ref<DuracionDescansoRef> };
+
+export function DuracionDescanso({ usuario, inicial, ref }: Props) {
   // Se pone al día al parar la rueda: repintar mientras gira la hace ir a saltos.
   const [segundos, setSegundos] = useState(inicial);
   const [recolocar, setRecolocar] = useState(0);
@@ -38,6 +42,15 @@ export function DuracionDescanso({ usuario, inicial }: { usuario: Usuario; inici
       guardar();
     }, PARADA_MS);
   };
+
+  // Para que exportar lleve la duración recién girada.
+  useImperativeHandle(ref, () => ({
+    guardarPendiente: () => {
+      if (!porGuardar.current) return;
+      setSegundos(elegido.current);
+      guardar();
+    },
+  }));
 
   // Al salir justo después de girar, se guarda sin esperar.
   useEffect(
