@@ -8,6 +8,7 @@ import { Boton } from '../components/Boton';
 import { DialogoConfirmacion } from '../components/DialogoConfirmacion';
 import { Disco } from '../components/Disco';
 import { EstadoCarga } from '../components/EstadoCarga';
+import { fecha } from '../components/fecha';
 import { Icono, type NombreIcono } from '../components/Icono';
 import { useCarga } from '../components/useCarga';
 import {
@@ -17,15 +18,6 @@ import {
   obtenerUltimoUsuario,
 } from '../db';
 import { colores, coloresUsuario, fuentes, medidas, tamanos } from '../theme';
-
-const dias = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
-const meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-
-// `inicio` es hora local 'YYYY-MM-DDTHH:mm:ss'.
-function fecha(inicio: string) {
-  const [anio, mes, dia] = inicio.slice(0, 10).split('-').map(Number);
-  return `${dias[new Date(anio, mes - 1, dia).getDay()]} ${dia} ${meses[mes - 1]}`;
-}
 
 async function leerMenu() {
   const usuario = await obtenerUltimoUsuario();
@@ -115,6 +107,11 @@ export default function Menu() {
                 Entrenamiento en curso
               </Text>
               <Text style={styles.fecha}>{fecha(enCurso.inicio)}</Text>
+              {enCurso.ejercicios.length > 0 && (
+                <Text style={styles.fecha} numberOfLines={2}>
+                  {enCurso.ejercicios.map((ejercicio) => ejercicio.nombre).join(', ')}
+                </Text>
+              )}
             </View>
             <Boton
               texto="Continuar"
