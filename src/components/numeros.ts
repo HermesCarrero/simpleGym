@@ -7,7 +7,9 @@ export function leerRepeticiones(texto: string): number | null | undefined {
 
 export function leerPeso(texto: string): number | null | undefined {
   if (!/^\d{0,4}([.,]\d{0,2})?$/.test(texto)) return undefined;
-  return /\d/.test(texto) ? Number(texto.replace(',', '.')) : null;
+  if (!/\d/.test(texto)) return null;
+  const peso = Number(texto.replace(',', '.'));
+  return peso <= 9999 ? peso : undefined;
 }
 
 export function mostrarNumero(numero: number | null): string {
