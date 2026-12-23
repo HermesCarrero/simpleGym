@@ -63,7 +63,8 @@ type Fila = {
 async function leerEntrenamientos(db: SQLiteDatabase, condicion: string, ...parametros: string[]) {
   const filas = await db.getAllAsync<Fila>(
     `SELECT e.id AS entrenamientoId, e.inicio, e.descanso_segundos AS descansoSegundos,
-            ee.id AS ejercicioId, ee.ejercicio_id AS registradoId, ej.nombre, s.id AS serieId, s.numero, s.repeticiones, s.peso
+            ee.id AS ejercicioId, ee.ejercicio_id AS registradoId, ej.nombre,
+            s.id AS serieId, s.numero, s.repeticiones, s.peso
      FROM entrenamiento e
      LEFT JOIN entrenamiento_ejercicio ee ON ee.entrenamiento_id = e.id
      LEFT JOIN ejercicio ej ON ej.id = ee.ejercicio_id
