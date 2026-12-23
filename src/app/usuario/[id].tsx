@@ -1,0 +1,51 @@
+import { router, useLocalSearchParams } from 'expo-router';
+import { useCallback } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+
+import { Boton } from '../../components/Boton';
+import { EstadoCarga } from '../../components/EstadoCarga';
+import { FormularioUsuario } from '../../components/FormularioUsuario';
+import { useCarga } from '../../components/useCarga';
+import { borrarUsuario, editarUsuario, obtenerUsuario } from '../../db';
+import { colores, fuentes, medidas, tamanos } from '../../theme';
+
+export default function EditarUsuario() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const leer = useCallback(() => obtenerUsuario(id), [id]);
+  const { datos: usuario, error, reintentar } = useCarga(leer);
+
+  if (usuario === undefined) return <EstadoCarga error={error} onReintentar={reintentar} />;
+  if (usuario === null) {
+    return (
+      <View style={styles.vacio}>
+        <Text style={styles.texto}>Este usuario ya no existe.</Text>
+        <Boton texto="Volver" variante="contorno" onPress={() => router.back()} />
+      </View>
+    );
+  }
+  return (
+    <FormularioUsuario
+      titulo="Editar usuario"
+      textoGuardar="Guardar cambios"
+      inicial={usuario}
+      onGuardar={(datos) => editarUsuario(id, datos)}
+      onBorrar={() => borrarUsuario(id)}
+    />
+  );
+}
+
+const styles = StyleSheet.create({
+  vacio: {
+    flex: 1,
+    justifyContent: 'center',
+    padding: medidas.margen,
+    gap: 16,
+    backgroundColor: colores.fondo,
+  },
+  texto: {
+    color: colores.tinta,
+    fontFamily: fuentes.texto,
+    fontSize: tamanos.texto,
+    textAlign: 'center',
+  },
+});

@@ -5,6 +5,7 @@ const trazos = {
   mas: 'M12 5v14M5 12h14',
   cerrar: 'M6 6l12 12M18 6L6 18',
   lapiz: 'M4 20h4L19 9l-4-4L4 16v4z',
+  marca: 'M5 12l5 5L20 7',
   papelera: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13',
 };
 

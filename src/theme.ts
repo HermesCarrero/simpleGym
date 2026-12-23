@@ -7,6 +7,8 @@ export const colores = {
   bordeCampo: '#858b95',
   descanso: '#f2b705',
   velo: 'rgba(15,17,22,0.68)',
+  error: '#b91c24',
+  discoCentro: '#c9ced6',
 };
 
 export const coloresUsuario = {
@@ -32,7 +34,10 @@ export const fuentes = {
 };
 
 export const tamanos = {
+  tituloPantalla: 44,
   tituloCabecera: 38,
+  nombreTarjeta: 38,
+  campo: 20,
   tituloDialogo: 32,
   tituloSeccion: 27,
   boton: 18,
