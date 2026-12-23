@@ -1,7 +1,7 @@
 import { Redirect, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Boton } from '../components/Boton';
@@ -9,7 +9,7 @@ import { DialogoConfirmacion } from '../components/DialogoConfirmacion';
 import { Disco } from '../components/Disco';
 import { EstadoCarga } from '../components/EstadoCarga';
 import { fecha } from '../components/fecha';
-import { Icono, type NombreIcono } from '../components/Icono';
+import { Fila } from '../components/Fila';
 import { useCarga } from '../components/useCarga';
 import {
   crearEntrenamiento,
@@ -138,6 +138,12 @@ export default function Menu() {
             onPress={() => ejecutar(() => router.navigate('/guardados'))}
           />
           <Fila
+            icono="pesa"
+            titulo="Mis ejercicios"
+            nota="Consulta y corrige los nombres"
+            onPress={() => ejecutar(() => router.navigate('/ejercicios'))}
+          />
+          <Fila
             icono="ajustes"
             titulo="Opciones"
             nota="Descanso, exportar e importar"
@@ -163,25 +169,6 @@ export default function Menu() {
   );
 }
 
-type PropsFila = { icono: NombreIcono; titulo: string; nota?: string; onPress: () => void };
-
-function Fila({ icono, titulo, nota, onPress }: PropsFila) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={onPress}
-      style={({ pressed }) => [styles.fila, pressed && styles.pulsado]}
-    >
-      <Icono nombre={icono} color={colores.tinta} tamano={medidas.iconoFila} />
-      <View style={styles.textosFila}>
-        <Text style={styles.tituloFila}>{titulo}</Text>
-        {nota && <Text style={styles.nota}>{nota}</Text>}
-      </View>
-      <Icono nombre="siguiente" color={colores.textoSuave} />
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
   pantalla: { flex: 1, backgroundColor: colores.fondo },
   banda: { justifyContent: 'flex-end', overflow: 'hidden' },
@@ -201,19 +188,6 @@ const styles = StyleSheet.create({
     fontSize: tamanos.tituloEnCurso,
   },
   fecha: { color: colores.textoSuave, fontFamily: fuentes.texto, fontSize: tamanos.texto },
-  fila: {
-    minHeight: medidas.fila,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 16,
-    paddingVertical: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: colores.linea,
-  },
-  pulsado: { opacity: 0.6 },
-  textosFila: { flex: 1 },
-  tituloFila: { color: colores.tinta, fontFamily: fuentes.textoFuerte, fontSize: tamanos.fila },
-  nota: { color: colores.textoSuave, fontFamily: fuentes.texto, fontSize: tamanos.nota },
   texto: { color: colores.tinta, fontFamily: fuentes.texto, fontSize: tamanos.texto },
   error: { color: colores.error, fontFamily: fuentes.textoMedio, fontSize: tamanos.texto },
 });

@@ -1,6 +1,6 @@
 import { randomUUID } from 'expo-crypto';
 
-import { enCola } from './conexion';
+import { enCola, marcarCambio } from './conexion';
 import { limpiarNombre, normalizarNombre } from './normalizar';
 import type { Usuario } from './usuarios';
 
@@ -133,6 +133,7 @@ export function anadirEjercicio(usuarioId: string, nombre: string): Promise<Resu
           limpio,
           normalizado
         );
+        await marcarCambio(db, usuarioId);
       } else if (
         await db.getFirstAsync(
           'SELECT 1 FROM entrenamiento_ejercicio WHERE entrenamiento_id = ? AND ejercicio_id = ?',

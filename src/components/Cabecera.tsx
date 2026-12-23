@@ -11,9 +11,10 @@ type Props = {
   subtitulo?: string;
   nombreUsuario?: string;
   onAtras?: () => void;
+  onEditar?: () => void;
 };
 
-export function Cabecera({ color, titulo, subtitulo, nombreUsuario, onAtras }: Props) {
+export function Cabecera({ color, titulo, subtitulo, nombreUsuario, onAtras, onEditar }: Props) {
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.banda, { backgroundColor: color, paddingTop: insets.top + 8 }]}>
@@ -32,9 +33,19 @@ export function Cabecera({ color, titulo, subtitulo, nombreUsuario, onAtras }: P
           )}
         </View>
       )}
-      <Text accessibilityRole="header" style={styles.titulo}>
-        {titulo}
-      </Text>
+      <View style={styles.filaTitulo}>
+        <Text accessibilityRole="header" style={styles.titulo}>
+          {titulo}
+        </Text>
+        {onEditar && (
+          <BotonIcono
+            icono="lapiz"
+            etiqueta="Cambiar nombre"
+            color={colores.fondo}
+            onPress={onEditar}
+          />
+        )}
+      </View>
       {subtitulo && <Text style={styles.subtitulo}>{subtitulo}</Text>}
     </View>
   );
@@ -51,7 +62,9 @@ const styles = StyleSheet.create({
     fontFamily: fuentes.textoFuerte,
     fontSize: tamanos.texto,
   },
+  filaTitulo: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   titulo: {
+    flex: 1,
     color: colores.fondo,
     fontFamily: fuentes.tituloFuerte,
     fontSize: tamanos.tituloCabecera,
