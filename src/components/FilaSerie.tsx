@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { Text, TextInput, View } from 'react-native';
 
 import type { CambioSerie, Serie } from '../db';
-import { colores, fuentes, medidas, tamanos } from '../theme';
+import { fuentes, medidas, tamanos } from '../theme';
 import { BotonIcono } from './BotonIcono';
+import { crearEstilos } from './estilos';
 import { leerPeso, leerRepeticiones, mostrarNumero } from './numeros';
 
 type Props = {
@@ -14,6 +15,7 @@ type Props = {
 };
 
 export function FilaSerie({ serie, ejercicio, onCambio, onBorrar }: Props) {
+  const styles = useStyles();
   // El texto es de la fila: una relectura no pisa lo que se está escribiendo.
   const [repeticiones, setRepeticiones] = useState(() => mostrarNumero(serie.repeticiones));
   const [peso, setPeso] = useState(() => mostrarNumero(serie.peso));
@@ -55,7 +57,7 @@ export function FilaSerie({ serie, ejercicio, onCambio, onBorrar }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = crearEstilos((colores) => ({
   fila: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   numero: {
     width: medidas.columnaSerie,
@@ -78,4 +80,4 @@ const styles = StyleSheet.create({
     fontSize: tamanos.cifra,
     textAlign: 'center',
   },
-});
+}));

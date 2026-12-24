@@ -1,18 +1,20 @@
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useRef, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Boton } from '../components/Boton';
 import { EstadoCarga } from '../components/EstadoCarga';
 import { ImportarDatos } from '../components/ImportarDatos';
 import { TarjetaUsuario } from '../components/TarjetaUsuario';
+import { crearEstilos } from '../components/estilos';
 import { useCarga } from '../components/useCarga';
 import { elegirUsuario, listarUsuarios } from '../db';
-import { colores, fuentes, medidas, tamanos } from '../theme';
+import { fuentes, medidas, tamanos } from '../theme';
 
 export default function Usuarios() {
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const { datos: usuarios, error, reintentar } = useCarga(listarUsuarios);
   const [fallo, setFallo] = useState(false);
@@ -35,7 +37,7 @@ export default function Usuarios() {
 
   return (
     <View style={[styles.pantalla, { paddingTop: insets.top }]}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <Text accessibilityRole="header" style={styles.titulo}>
         ¿Quién entrena?
       </Text>
@@ -77,7 +79,7 @@ export default function Usuarios() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = crearEstilos((colores) => ({
   pantalla: { flex: 1, backgroundColor: colores.fondo },
   titulo: {
     paddingHorizontal: medidas.margen,
@@ -90,4 +92,4 @@ const styles = StyleSheet.create({
   pie: { paddingHorizontal: medidas.margen, paddingTop: 8, gap: 8 },
   texto: { color: colores.tinta, fontFamily: fuentes.texto, fontSize: tamanos.texto },
   error: { color: colores.error, fontFamily: fuentes.textoMedio, fontSize: tamanos.texto },
-});
+}));

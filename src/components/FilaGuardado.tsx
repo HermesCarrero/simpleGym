@@ -1,13 +1,16 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import type { ResumenGuardado } from '../db';
-import { colores, fuentes, medidas, tamanos } from '../theme';
+import { fuentes, medidas, tamanos } from '../theme';
+import { crearEstilos, useColores } from './estilos';
 import { fecha, partesFecha } from './fecha';
 import { Icono } from './Icono';
 
 type Props = { entrenamiento: ResumenGuardado; onPress: () => void };
 
 export function FilaGuardado({ entrenamiento, onPress }: Props) {
+  const styles = useStyles();
+  const colores = useColores();
   const { inicio, ejercicios, series } = entrenamiento;
   const { diaSemana, dia, mes, anio } = partesFecha(inicio);
   const nombres = ejercicios.join(', ');
@@ -35,7 +38,7 @@ export function FilaGuardado({ entrenamiento, onPress }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = crearEstilos((colores) => ({
   fila: {
     minHeight: medidas.filaGuardado,
     flexDirection: 'row',
@@ -55,4 +58,4 @@ const styles = StyleSheet.create({
     fontSize: tamanos.ejerciciosGuardado,
   },
   suave: { color: colores.textoSuave, fontFamily: fuentes.texto, fontSize: tamanos.nota },
-});
+}));

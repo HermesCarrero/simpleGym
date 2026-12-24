@@ -1,13 +1,14 @@
 import { Redirect, router } from 'expo-router';
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Cabecera } from '../components/Cabecera';
 import { EstadoCarga } from '../components/EstadoCarga';
 import { FilaGuardado } from '../components/FilaGuardado';
+import { crearEstilos } from '../components/estilos';
 import { useCarga } from '../components/useCarga';
 import { listarGuardados, obtenerUltimoUsuario } from '../db';
-import { colores, coloresUsuario, fuentes, medidas, tamanos } from '../theme';
+import { coloresUsuario, fuentes, medidas, tamanos } from '../theme';
 
 async function leerGuardados() {
   const usuario = await obtenerUltimoUsuario();
@@ -15,6 +16,7 @@ async function leerGuardados() {
 }
 
 export default function Guardados() {
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const { datos, error, reintentar } = useCarga(leerGuardados);
 
@@ -52,8 +54,8 @@ export default function Guardados() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = crearEstilos((colores) => ({
   pantalla: { flex: 1, backgroundColor: colores.fondo },
   contenido: { padding: medidas.margen },
   texto: { color: colores.tinta, fontFamily: fuentes.texto, fontSize: tamanos.texto },
-});
+}));
