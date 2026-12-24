@@ -1,9 +1,10 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import type { CambioSerie, EjercicioEnCurso, Marca } from '../db';
-import { colores, fuentes, medidas, tamanos } from '../theme';
+import { fuentes, medidas, tamanos } from '../theme';
 import { Boton } from './Boton';
 import { BotonIcono } from './BotonIcono';
+import { crearEstilos, useColores } from './estilos';
 import { fechaCorta } from './fecha';
 import { FilaSerie } from './FilaSerie';
 import { textoSeries } from './numeros';
@@ -27,6 +28,8 @@ export function TarjetaEjercicio({
   onQuitar,
   onDescanso,
 }: Props) {
+  const styles = useStyles();
+  const colores = useColores();
   return (
     <View style={styles.tarjeta}>
       <View style={styles.cabecera}>
@@ -70,7 +73,7 @@ export function TarjetaEjercicio({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = crearEstilos((colores) => ({
   tarjeta: { gap: 8, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: colores.linea },
   cabecera: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   nombre: {
@@ -90,4 +93,4 @@ const styles = StyleSheet.create({
   columnaSerie: { width: medidas.columnaSerie },
   columnaCampo: { flex: 1 },
   hueco: { width: medidas.zonaTactil },
-});
+}));

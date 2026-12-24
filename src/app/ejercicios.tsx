@@ -1,13 +1,14 @@
 import { Redirect, router } from 'expo-router';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Cabecera } from '../components/Cabecera';
 import { EstadoCarga } from '../components/EstadoCarga';
 import { Fila } from '../components/Fila';
+import { crearEstilos } from '../components/estilos';
 import { useCarga } from '../components/useCarga';
 import { listarEjercicios, obtenerUltimoUsuario } from '../db';
-import { colores, coloresUsuario, fuentes, medidas, tamanos } from '../theme';
+import { coloresUsuario, fuentes, medidas, tamanos } from '../theme';
 
 async function leerEjercicios() {
   const usuario = await obtenerUltimoUsuario();
@@ -15,6 +16,7 @@ async function leerEjercicios() {
 }
 
 export default function Ejercicios() {
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const { datos, error, reintentar } = useCarga(leerEjercicios);
 
@@ -54,8 +56,8 @@ export default function Ejercicios() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = crearEstilos((colores) => ({
   pantalla: { flex: 1, backgroundColor: colores.fondo },
   contenido: { padding: medidas.margen },
   texto: { color: colores.tinta, fontFamily: fuentes.texto, fontSize: tamanos.texto },
-});
+}));

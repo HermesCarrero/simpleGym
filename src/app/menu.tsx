@@ -1,7 +1,7 @@
 import { Redirect, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useRef, useState } from 'react';
-import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Avatar } from '../components/Avatar';
@@ -9,6 +9,7 @@ import { Boton } from '../components/Boton';
 import { DialogoConfirmacion } from '../components/DialogoConfirmacion';
 import { Disco } from '../components/Disco';
 import { EstadoCarga } from '../components/EstadoCarga';
+import { crearEstilos } from '../components/estilos';
 import { fecha } from '../components/fecha';
 import { Fila } from '../components/Fila';
 import { tamanoNombre } from '../components/tamanoNombre';
@@ -21,7 +22,7 @@ import {
   obtenerUltimoUsuario,
 } from '../db';
 import { sincronizarAviso } from '../lib/descanso';
-import { colores, coloresUsuario, fuentes, medidas, tamanos } from '../theme';
+import { coloresUsuario, fijos, fuentes, medidas, tamanos } from '../theme';
 
 async function leerMenu() {
   const usuario = await obtenerUltimoUsuario();
@@ -36,6 +37,7 @@ async function leerMenu() {
 const JUNTO_AVATAR = 8 + medidas.avatarMenu;
 
 export default function Menu() {
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const { width, fontScale } = useWindowDimensions();
   const { datos, error, reintentar } = useCarga(leerMenu);
@@ -173,7 +175,7 @@ export default function Menu() {
           <Fila
             icono="ajustes"
             titulo="Opciones"
-            nota="Descanso, exportar e importar"
+            nota="Descanso, aspecto, exportar e importar"
             onPress={() => ejecutar(() => router.navigate('/opciones'))}
           />
           <Fila
@@ -196,14 +198,14 @@ export default function Menu() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = crearEstilos((colores) => ({
   pantalla: { flex: 1, backgroundColor: colores.fondo },
   banda: { justifyContent: 'flex-end', overflow: 'hidden' },
   disco: { position: 'absolute', right: -90, top: -62 },
   nombre: {
     marginHorizontal: medidas.margen,
     marginBottom: 12,
-    color: colores.fondo,
+    color: fijos.blanco,
     fontFamily: fuentes.tituloFuerte,
     fontSize: tamanos.nombreMenu,
   },
@@ -219,4 +221,4 @@ const styles = StyleSheet.create({
   fecha: { color: colores.textoSuave, fontFamily: fuentes.texto, fontSize: tamanos.texto },
   texto: { color: colores.tinta, fontFamily: fuentes.texto, fontSize: tamanos.texto },
   error: { color: colores.error, fontFamily: fuentes.textoMedio, fontSize: tamanos.texto },
-});
+}));

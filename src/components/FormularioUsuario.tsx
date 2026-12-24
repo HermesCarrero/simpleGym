@@ -4,7 +4,6 @@ import {
   KeyboardAvoidingView,
   Pressable,
   ScrollView,
-  StyleSheet,
   Text,
   TextInput,
   View,
@@ -14,8 +13,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { DatosUsuario, ResultadoUsuario } from '../db';
 import {
   avataresUsuario,
-  colores,
   coloresUsuario,
+  fijos,
   fuentes,
   medidas,
   tamanos,
@@ -28,6 +27,7 @@ import { Cabecera } from './Cabecera';
 import { DialogoConfirmacion } from './DialogoConfirmacion';
 import { Disco } from './Disco';
 import { Icono } from './Icono';
+import { crearEstilos, useColores } from './estilos';
 
 const erroresNombre = {
   vacio: 'Escribe un nombre',
@@ -44,6 +44,8 @@ type Props = {
 };
 
 export function FormularioUsuario({ titulo, textoGuardar, inicial, onGuardar, onBorrar }: Props) {
+  const styles = useStyles();
+  const colores = useColores();
   const insets = useSafeAreaInsets();
   const [nombre, setNombre] = useState(inicial.nombre);
   const [color, setColor] = useState(inicial.color);
@@ -138,7 +140,7 @@ export function FormularioUsuario({ titulo, textoGuardar, inicial, onGuardar, on
                         },
                       ]}
                     >
-                      {elegido && <Icono nombre="marca" color={colores.fondo} />}
+                      {elegido && <Icono nombre="marca" color={fijos.blanco} />}
                     </View>
                     <Text style={styles.nombreColor}>{etiqueta}</Text>
                   </Pressable>
@@ -218,7 +220,7 @@ export function FormularioUsuario({ titulo, textoGuardar, inicial, onGuardar, on
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = crearEstilos((colores) => ({
   pantalla: { flex: 1, backgroundColor: colores.fondo },
   contenido: { flexGrow: 1, padding: medidas.margen, gap: 24 },
   grupo: { gap: 8 },
@@ -257,4 +259,4 @@ const styles = StyleSheet.create({
   pie: { marginTop: 'auto', gap: 8 },
   texto: { color: colores.tinta, fontFamily: fuentes.texto, fontSize: tamanos.texto },
   error: { color: colores.error, fontFamily: fuentes.textoMedio, fontSize: tamanos.texto },
-});
+}));

@@ -1,19 +1,22 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useCallback, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Boton } from '../../components/Boton';
 import { Cabecera } from '../../components/Cabecera';
 import { EstadoCarga } from '../../components/EstadoCarga';
+import { crearEstilos } from '../../components/estilos';
 import { fecha } from '../../components/fecha';
 import { minutos, mostrarNumero } from '../../components/numeros';
 import { useCarga } from '../../components/useCarga';
 import { obtenerGuardado, obtenerUltimoUsuario } from '../../db';
 import { compartirPdf, guardarPdf } from '../../lib/pdf';
-import { colores, coloresUsuario, fuentes, medidas, tamanos } from '../../theme';
+import { coloresUsuario, fuentes, medidas, tamanos } from '../../theme';
 
 export default function DetalleGuardado() {
+  const styles = useStyles();
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
   const leer = useCallback(async () => {
@@ -33,6 +36,7 @@ export default function DetalleGuardado() {
   if (entrenamiento === null) {
     return (
       <View style={styles.vacio}>
+        <StatusBar style="auto" />
         <Text style={[styles.texto, styles.centrado]}>Este entrenamiento ya no existe.</Text>
         <Boton texto="Volver" variante="contorno" onPress={() => router.back()} />
       </View>
@@ -132,7 +136,7 @@ export default function DetalleGuardado() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = crearEstilos((colores) => ({
   pantalla: { flex: 1, backgroundColor: colores.fondo },
   contenido: { padding: medidas.margen, gap: 24 },
   vacio: {
@@ -167,4 +171,4 @@ const styles = StyleSheet.create({
     fontSize: tamanos.cifraGuardada,
     textAlign: 'center',
   },
-});
+}));

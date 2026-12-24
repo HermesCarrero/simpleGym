@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { Text, TextInput, View } from 'react-native';
 
 import {
   importarDatos,
@@ -9,9 +9,10 @@ import {
 } from '../db';
 import { sincronizarAviso } from '../lib/descanso';
 import { elegirExportacion } from '../lib/importar';
-import { colores, fuentes, medidas, tamanos } from '../theme';
+import { fuentes, medidas, tamanos } from '../theme';
 import { Boton } from './Boton';
 import { DialogoConfirmacion } from './DialogoConfirmacion';
+import { crearEstilos, useColores } from './estilos';
 import { fechaCorta } from './fecha';
 
 const MAXIMO_EN_LISTA = 6;
@@ -51,6 +52,7 @@ type Props = {
 };
 
 export function ImportarDatos({ texto, antes, onImportado }: Props) {
+  const styles = useStyles();
   const [pendiente, setPendiente] = useState<Pendiente>();
   const [nombre, setNombre] = useState('');
   const [errorNombre, setErrorNombre] = useState<string>();
@@ -164,6 +166,8 @@ function Dialogo({
   onConfirmar,
   onCancelar,
 }: PropsDialogo) {
+  const styles = useStyles();
+  const colores = useColores();
   const { actual, visto, masAntiguo, entrenamientosPerdidos, ejerciciosPerdidos } = resumen;
   const entrenamientos = entrenamientosPerdidos.length;
   const ejercicios = ejerciciosPerdidos.length;
@@ -265,7 +269,7 @@ function Dialogo({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = crearEstilos((colores) => ({
   bloque: { gap: 8 },
   texto: { color: colores.tinta, fontFamily: fuentes.texto, fontSize: tamanos.texto },
   error: { color: colores.error, fontFamily: fuentes.textoMedio, fontSize: tamanos.texto },
@@ -289,4 +293,4 @@ const styles = StyleSheet.create({
     fontFamily: fuentes.texto,
     fontSize: tamanos.campo,
   },
-});
+}));

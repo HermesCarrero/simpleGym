@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react';
-import { ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
+import { ScrollView, Text, View, type ScrollViewInstance } from 'react-native';
 
-import { colores, fuentes, medidas, tamanos } from '../theme';
+import { fuentes, medidas, tamanos } from '../theme';
+import { crearEstilos } from './estilos';
 
 type Props = {
   valor: number;
@@ -19,6 +20,7 @@ const ALTO = medidas.filaRueda;
 
 /** Rueda vertical de 0 a `maximo`: el número del centro es el elegido. */
 export function Rueda({ valor, recolocar, maximo, unidad, etiqueta, onCambio }: Props) {
+  const styles = useStyles();
   const lista = useRef<ScrollViewInstance>(null);
   // El número que está en el centro, también mientras se gira.
   const actual = useRef(valor);
@@ -84,7 +86,7 @@ export function Rueda({ valor, recolocar, maximo, unidad, etiqueta, onCambio }: 
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = crearEstilos((colores) => ({
   columna: { flex: 1, alignItems: 'stretch' },
   lista: { height: ALTO * 3 },
   contenido: { paddingVertical: ALTO },
@@ -107,4 +109,4 @@ const styles = StyleSheet.create({
     fontSize: tamanos.texto,
     textAlign: 'center',
   },
-});
+}));

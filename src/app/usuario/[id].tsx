@@ -1,17 +1,20 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useCallback } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { Boton } from '../../components/Boton';
 import { EstadoCarga } from '../../components/EstadoCarga';
 import { FormularioUsuario } from '../../components/FormularioUsuario';
+import { crearEstilos } from '../../components/estilos';
 import { useCarga } from '../../components/useCarga';
 import { borrarUsuario, editarUsuario, obtenerUsuario } from '../../db';
 import { sincronizarAviso } from '../../lib/descanso';
 import { borrarExportaciones } from '../../lib/exportar';
-import { colores, fuentes, medidas, tamanos } from '../../theme';
+import { fuentes, medidas, tamanos } from '../../theme';
 
 export default function EditarUsuario() {
+  const styles = useStyles();
   const { id } = useLocalSearchParams<{ id: string }>();
   const leer = useCallback(() => obtenerUsuario(id), [id]);
   const { datos: usuario, error, reintentar } = useCarga(leer);
@@ -20,6 +23,7 @@ export default function EditarUsuario() {
   if (usuario === null) {
     return (
       <View style={styles.vacio}>
+        <StatusBar style="auto" />
         <Text style={styles.texto}>Este usuario ya no existe.</Text>
         <Boton texto="Volver" variante="contorno" onPress={() => router.back()} />
       </View>
@@ -49,7 +53,7 @@ export default function EditarUsuario() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = crearEstilos((colores) => ({
   vacio: {
     flex: 1,
     justifyContent: 'center',
@@ -63,4 +67,4 @@ const styles = StyleSheet.create({
     fontSize: tamanos.texto,
     textAlign: 'center',
   },
-});
+}));

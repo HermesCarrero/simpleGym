@@ -1,12 +1,14 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useCallback, useRef, useState } from 'react';
-import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Boton } from '../../components/Boton';
 import { Cabecera } from '../../components/Cabecera';
 import { DialogoConfirmacion } from '../../components/DialogoConfirmacion';
 import { EstadoCarga } from '../../components/EstadoCarga';
+import { crearEstilos } from '../../components/estilos';
 import { fecha } from '../../components/fecha';
 import { textoSeries } from '../../components/numeros';
 import { useCarga } from '../../components/useCarga';
@@ -17,7 +19,7 @@ import {
   obtenerEjercicio,
   obtenerUltimoUsuario,
 } from '../../db';
-import { colores, coloresUsuario, fuentes, medidas, tamanos } from '../../theme';
+import { coloresUsuario, fuentes, medidas, tamanos } from '../../theme';
 
 const erroresNombre = {
   vacio: 'Escribe un nombre',
@@ -25,6 +27,7 @@ const erroresNombre = {
 };
 
 export default function FichaEjercicio() {
+  const styles = useStyles();
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
   const leer = useCallback(async () => {
@@ -52,6 +55,7 @@ export default function FichaEjercicio() {
   if (ejercicio === null) {
     return (
       <View style={styles.vacio}>
+        <StatusBar style="auto" />
         <Text style={[styles.texto, styles.centrado]}>Este ejercicio ya no existe.</Text>
         <Boton texto="Volver" variante="contorno" onPress={() => router.back()} />
       </View>
@@ -184,7 +188,7 @@ export default function FichaEjercicio() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = crearEstilos((colores) => ({
   pantalla: { flex: 1, backgroundColor: colores.fondo },
   contenido: { padding: medidas.margen, gap: 16 },
   vacio: {
@@ -209,4 +213,4 @@ const styles = StyleSheet.create({
     fontSize: tamanos.campo,
   },
   error: { color: colores.error, fontFamily: fuentes.textoMedio, fontSize: tamanos.texto },
-});
+}));

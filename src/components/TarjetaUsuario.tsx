@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import type { UsuarioConUltimo } from '../db';
-import { colores, coloresUsuario, fuentes, medidas, tamanos } from '../theme';
+import { coloresUsuario, fijos, fuentes, medidas, tamanos } from '../theme';
 import { Avatar } from './Avatar';
 import { BotonIcono } from './BotonIcono';
 import { Disco } from './Disco';
@@ -59,7 +59,7 @@ export function TarjetaUsuario({ usuario, onElegir, onEditar }: Props) {
           <BotonIcono
             icono="lapiz"
             etiqueta={`Editar a ${usuario.nombre}`}
-            color={colores.fondo}
+            color={fijos.blanco}
             onPress={onEditar}
           />
         </View>
@@ -81,14 +81,14 @@ const styles = StyleSheet.create({
   nombre: {
     marginLeft: medidas.margen,
     marginRight: HUECO_LAPIZ,
-    color: colores.fondo,
+    color: fijos.blanco,
     fontFamily: fuentes.tituloFuerte,
     fontSize: tamanos.nombreTarjeta,
   },
   ultimo: {
     marginLeft: medidas.margen,
     marginRight: HUECO_LAPIZ,
-    color: colores.fondo,
+    color: fijos.blanco,
     fontFamily: fuentes.texto,
     fontSize: tamanos.texto,
   },
@@ -104,6 +104,6 @@ const styles = StyleSheet.create({
   },
   lapiz: {
     borderRadius: medidas.zonaTactil / 2,
-    backgroundColor: colores.tinta,
+    backgroundColor: fijos.tinta,
   },
 });

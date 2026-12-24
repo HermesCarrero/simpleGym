@@ -4,7 +4,7 @@ import { printToFileAsync } from 'expo-print';
 import { partesFecha } from '../components/fecha';
 import { minutos, mostrarNumero } from '../components/numeros';
 import type { EntrenamientoGuardado, Usuario } from '../db';
-import { colores, coloresUsuario } from '../theme';
+import { coloresUsuario, paletas } from '../theme';
 import { compartir, guardar, nombreDeArchivo } from './exportar';
 
 const TIPO = 'application/pdf';
@@ -45,17 +45,17 @@ function html(usuario: Usuario, entrenamiento: EntrenamientoGuardado): string {
 <meta charset="utf-8">
 <style>
 @page { margin: 40px; }
-body { margin: 0; font-family: sans-serif; font-size: 12pt; color: ${colores.tinta}; overflow-wrap: anywhere; }
+body { margin: 0; font-family: sans-serif; font-size: 12pt; color: ${paletas.light.tinta}; overflow-wrap: anywhere; }
 h1 { margin: 0; font-size: 24pt; color: ${color}; }
 header { padding-bottom: 8px; border-bottom: 3px solid ${color}; }
 p { margin: 4px 0 0; }
 table { width: 100%; margin-top: 20px; border-collapse: collapse; table-layout: fixed; break-inside: avoid; }
 thead { display: table-header-group; }
 tr { break-inside: avoid; }
-th, td { padding: 5px 4px; text-align: left; border-bottom: 1px solid ${colores.linea}; }
-th { font-size: 10pt; color: ${colores.textoSuave}; }
+th, td { padding: 5px 4px; text-align: left; border-bottom: 1px solid ${paletas.light.linea}; }
+th { font-size: 10pt; color: ${paletas.light.textoSuave}; }
 th.ejercicio { font-size: 15pt; color: ${color}; border-bottom: 2px solid ${color}; }
-footer { margin-top: 24px; font-size: 9pt; text-align: right; color: ${colores.textoSuave}; }
+footer { margin-top: 24px; font-size: 9pt; text-align: right; color: ${paletas.light.textoSuave}; }
 </style>
 </head>
 <body>

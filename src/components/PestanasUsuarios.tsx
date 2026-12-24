@@ -1,9 +1,10 @@
-import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
+import { Pressable, ScrollView, Text } from 'react-native';
 
 import type { Descanso, Usuario } from '../db';
-import { colores, coloresUsuario, fuentes, medidas, tamanos } from '../theme';
+import { coloresUsuario, fijos, fuentes, medidas, tamanos } from '../theme';
 import { BotonIcono } from './BotonIcono';
 import { Cuenta } from './Cuenta';
+import { crearEstilos } from './estilos';
 
 type Props = {
   usuarios: Usuario[];
@@ -14,6 +15,7 @@ type Props = {
 };
 
 export function PestanasUsuarios({ usuarios, activoId, descansos, onElegir, onOtro }: Props) {
+  const styles = useStyles();
   return (
     <ScrollView
       horizontal
@@ -56,14 +58,14 @@ export function PestanasUsuarios({ usuarios, activoId, descansos, onElegir, onOt
       <BotonIcono
         icono="mas"
         etiqueta="Elegir otro usuario"
-        color={colores.fondo}
+        color={fijos.blanco}
         onPress={onOtro}
       />
     </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = crearEstilos((colores) => ({
   fila: { paddingHorizontal: medidas.margen, gap: medidas.separacionPestanas },
   pestana: {
     height: medidas.zonaTactil,
@@ -77,9 +79,9 @@ const styles = StyleSheet.create({
     borderTopRightRadius: medidas.radio,
   },
   activa: { backgroundColor: colores.fondo },
-  inactiva: { borderWidth: 1.5, borderColor: colores.fondo },
+  inactiva: { borderWidth: 1.5, borderColor: fijos.blanco },
   pulsado: { opacity: 0.7 },
-  nombre: { color: colores.fondo, fontFamily: fuentes.textoFuerte, fontSize: tamanos.pestana },
-  cuenta: { color: colores.fondo, fontFamily: fuentes.titulo, fontSize: tamanos.cuentaPestana },
+  nombre: { color: fijos.blanco, fontFamily: fuentes.textoFuerte, fontSize: tamanos.pestana },
+  cuenta: { color: fijos.blanco, fontFamily: fuentes.titulo, fontSize: tamanos.cuentaPestana },
   nombreActivo: { color: colores.tinta },
-});
+}));
