@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Avatar } from '../components/Avatar';
 import { Boton } from '../components/Boton';
 import { DialogoConfirmacion } from '../components/DialogoConfirmacion';
 import { Disco } from '../components/Disco';
@@ -88,11 +89,17 @@ export default function Menu() {
         <View style={styles.disco}>
           <Disco tamano={medidas.discoMenu} />
         </View>
+        {usuario.avatar && (
+          <View style={styles.avatar}>
+            <Avatar avatar={usuario.avatar} tamano={medidas.avatarMenu} />
+          </View>
+        )}
         <Text
           accessibilityRole="header"
-          style={styles.nombre}
+          style={[styles.nombre, usuario.avatar && styles.nombreConAvatar]}
           numberOfLines={1}
           adjustsFontSizeToFit
+          minimumFontScale={usuario.avatar ? 0.4 : undefined}
         >
           {usuario.nombre}
         </Text>
@@ -192,6 +199,8 @@ const styles = StyleSheet.create({
     fontFamily: fuentes.tituloFuerte,
     fontSize: tamanos.nombreMenu,
   },
+  avatar: { position: 'absolute', right: 8, bottom: 0 },
+  nombreConAvatar: { marginRight: 8 + medidas.avatarMenu },
   contenido: { padding: medidas.margen, gap: 16 },
   enCurso: { gap: 12 },
   tituloEnCurso: {

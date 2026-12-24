@@ -14,7 +14,7 @@ export default function NuevoUsuario() {
     <FormularioUsuario
       titulo="Nuevo usuario"
       textoGuardar="Crear usuario"
-      inicial={{ nombre: '', color: libre ?? todos[0] }}
+      inicial={{ nombre: '', color: libre ?? todos[0], avatar: null }}
       onGuardar={crearUsuario}
     />
   );

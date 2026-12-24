@@ -95,4 +95,8 @@ export const medidas = {
   tarjetaUsuario: 116,
   filaRueda: 84,
   lineaDescanso: 6,
+  avatarTarjeta: 96,
+  avatarMenu: 192,
+  opcionAvatar: 72,
+  avatarOpcion: 64,
 };

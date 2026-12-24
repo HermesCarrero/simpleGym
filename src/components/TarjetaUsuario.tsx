@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { UsuarioConUltimo } from '../db';
 import { colores, coloresUsuario, fuentes, medidas, tamanos } from '../theme';
+import { Avatar } from './Avatar';
 import { BotonIcono } from './BotonIcono';
 import { Disco } from './Disco';
 import { fecha } from './fecha';
@@ -26,10 +27,22 @@ export function TarjetaUsuario({ usuario, onElegir, onEditar }: Props) {
         <View style={styles.disco}>
           <Disco tamano={170} />
         </View>
-        <Text style={styles.nombre} numberOfLines={1}>
+        {usuario.avatar && (
+          <View style={styles.avatar}>
+            <Avatar avatar={usuario.avatar} tamano={medidas.avatarTarjeta} />
+          </View>
+        )}
+        <Text
+          style={[styles.nombre, usuario.avatar && styles.juntoAvatar]}
+          numberOfLines={1}
+          adjustsFontSizeToFit={usuario.avatar !== null}
+          minimumFontScale={0.6}
+        >
           {usuario.nombre}
         </Text>
-        {ultimo && <Text style={styles.ultimo}>{ultimo}</Text>}
+        {ultimo && (
+          <Text style={[styles.ultimo, usuario.avatar && styles.juntoAvatar]}>{ultimo}</Text>
+        )}
       </Pressable>
       <View style={styles.zonaLapiz}>
         <View style={styles.lapiz}>
@@ -69,6 +82,8 @@ const styles = StyleSheet.create({
     fontFamily: fuentes.texto,
     fontSize: tamanos.texto,
   },
+  avatar: { position: 'absolute', left: 12, bottom: 0 },
+  juntoAvatar: { marginLeft: 12 + medidas.avatarTarjeta + 8 },
   zonaLapiz: {
     position: 'absolute',
     pointerEvents: 'box-none',
