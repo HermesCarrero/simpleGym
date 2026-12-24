@@ -1,5 +1,5 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
-import { useCallback } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -10,6 +10,7 @@ import { fecha } from '../../components/fecha';
 import { minutos, mostrarNumero } from '../../components/numeros';
 import { useCarga } from '../../components/useCarga';
 import { obtenerGuardado, obtenerUltimoUsuario } from '../../db';
+import { compartirPdf, guardarPdf } from '../../lib/pdf';
 import { colores, coloresUsuario, fuentes, medidas, tamanos } from '../../theme';
 
 export default function DetalleGuardado() {
@@ -20,6 +21,9 @@ export default function DetalleGuardado() {
     return usuario && { usuario, entrenamiento: await obtenerGuardado(usuario.id, id) };
   }, [id]);
   const { datos, error, reintentar } = useCarga(leer);
+  const [fallo, setFallo] = useState<string>();
+  const [guardado, setGuardado] = useState(false);
+  const ocupado = useRef(false);
 
   if (datos === null) return <Redirect href="/usuarios" />;
   if (datos === undefined || error) {
@@ -34,6 +38,20 @@ export default function DetalleGuardado() {
       </View>
     );
   }
+
+  const exportar = async (tarea: () => Promise<void>, mensaje: string) => {
+    if (ocupado.current) return;
+    ocupado.current = true;
+    setFallo(undefined);
+    setGuardado(false);
+    try {
+      await tarea();
+    } catch {
+      setFallo(mensaje);
+    } finally {
+      ocupado.current = false;
+    }
+  };
 
   return (
     <View style={styles.pantalla}>
@@ -75,6 +93,40 @@ export default function DetalleGuardado() {
             ))}
           </View>
         ))}
+        <View style={styles.exportar}>
+          {fallo && (
+            <Text accessibilityRole="alert" style={styles.error}>
+              {fallo}
+            </Text>
+          )}
+          {guardado && (
+            <Text accessibilityRole="alert" style={styles.texto}>
+              PDF guardado en la carpeta elegida.
+            </Text>
+          )}
+          <Boton
+            texto="Compartir PDF"
+            variante="contorno"
+            icono="exportar"
+            onPress={() =>
+              exportar(
+                () => compartirPdf(usuario, entrenamiento),
+                'No se ha podido compartir el PDF. Inténtalo de nuevo.'
+              )
+            }
+          />
+          <Boton
+            texto="Guardar PDF en el móvil"
+            variante="contorno"
+            icono="importar"
+            onPress={() =>
+              exportar(
+                async () => setGuardado(await guardarPdf(usuario, entrenamiento)),
+                'No se ha podido guardar el PDF. Inténtalo de nuevo.'
+              )
+            }
+          />
+        </View>
       </ScrollView>
     </View>
   );
@@ -92,6 +144,8 @@ const styles = StyleSheet.create({
   },
   texto: { color: colores.tinta, fontFamily: fuentes.texto, fontSize: tamanos.texto },
   centrado: { textAlign: 'center' },
+  error: { color: colores.error, fontFamily: fuentes.textoMedio, fontSize: tamanos.texto },
+  exportar: { gap: 16, borderTopWidth: 1, borderTopColor: colores.linea, paddingTop: 24 },
   nombre: {
     color: colores.tinta,
     fontFamily: fuentes.tituloFuerte,
