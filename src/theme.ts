@@ -49,9 +49,11 @@ export const fuentes = {
 
 export const tamanos = {
   nombreMenu: 68,
+  nombreMenuMinimo: 27,
   tituloPantalla: 44,
   tituloCabecera: 38,
   nombreTarjeta: 38,
+  nombreTarjetaMinimo: 23,
   campo: 20,
   tituloDialogo: 32,
   tituloEnCurso: 30,

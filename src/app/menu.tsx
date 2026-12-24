@@ -1,7 +1,7 @@
 import { Redirect, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useRef, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Avatar } from '../components/Avatar';
@@ -11,6 +11,7 @@ import { Disco } from '../components/Disco';
 import { EstadoCarga } from '../components/EstadoCarga';
 import { fecha } from '../components/fecha';
 import { Fila } from '../components/Fila';
+import { tamanoNombre } from '../components/tamanoNombre';
 import { useCarga } from '../components/useCarga';
 import {
   crearEntrenamiento,
@@ -32,8 +33,11 @@ async function leerMenu() {
   return { usuario, enCurso, ultimoGuardado };
 }
 
+const JUNTO_AVATAR = 8 + medidas.avatarMenu;
+
 export default function Menu() {
   const insets = useSafeAreaInsets();
+  const { width, fontScale } = useWindowDimensions();
   const { datos, error, reintentar } = useCarga(leerMenu);
   const [fallo, setFallo] = useState<string>();
   const [confirmando, setConfirmando] = useState(false);
@@ -45,6 +49,11 @@ export default function Menu() {
     return <EstadoCarga error={error} onReintentar={reintentar} />;
   }
   const { usuario, enCurso, ultimoGuardado } = datos;
+  const anchoNombre = width - medidas.margen - JUNTO_AVATAR;
+  const fontSize = tamanoNombre(usuario.nombre, anchoNombre / fontScale, {
+    maximo: tamanos.nombreMenu,
+    minimo: tamanos.nombreMenuMinimo,
+  });
 
   const ejecutar = async (tarea: () => void | Promise<void>, mensaje?: string) => {
     if (ocupado.current) return;
@@ -96,10 +105,9 @@ export default function Menu() {
         )}
         <Text
           accessibilityRole="header"
-          style={[styles.nombre, usuario.avatar && styles.nombreConAvatar]}
+          style={[styles.nombre, usuario.avatar && [styles.nombreConAvatar, { fontSize }]]}
           numberOfLines={1}
-          adjustsFontSizeToFit
-          minimumFontScale={usuario.avatar ? 0.4 : undefined}
+          adjustsFontSizeToFit={!usuario.avatar}
         >
           {usuario.nombre}
         </Text>
@@ -200,7 +208,7 @@ const styles = StyleSheet.create({
     fontSize: tamanos.nombreMenu,
   },
   avatar: { position: 'absolute', right: 8, bottom: 0 },
-  nombreConAvatar: { marginRight: 8 + medidas.avatarMenu },
+  nombreConAvatar: { marginRight: JUNTO_AVATAR },
   contenido: { padding: medidas.margen, gap: 16 },
   enCurso: { gap: 12 },
   tituloEnCurso: {
