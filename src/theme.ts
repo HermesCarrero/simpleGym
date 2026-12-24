@@ -25,6 +25,19 @@ export const coloresUsuario = {
 
 export type ColorUsuario = keyof typeof coloresUsuario;
 
+export const avataresUsuario = {
+  caballero: 'Caballero',
+  mago: 'Mago',
+  dragon: 'Dragón',
+  princesa: 'Princesa',
+  vikingo: 'Vikingo',
+  elfa: 'Elfa',
+  orco: 'Orco',
+  esqueleto: 'Esqueleto',
+};
+
+export type AvatarUsuario = keyof typeof avataresUsuario;
+
 // En Android el peso va en la familia, sin fontWeight.
 export const fuentes = {
   texto: 'Barlow_400Regular',
