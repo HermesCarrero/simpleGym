@@ -100,8 +100,6 @@ npm install
 npx expo run:android
 ```
 
-No funciona en Expo Go, porque la alarma usa código nativo.
-
 Licencia [MIT](LICENSE).
 
 </details>
