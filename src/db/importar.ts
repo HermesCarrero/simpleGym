@@ -24,7 +24,7 @@ export type ResultadoImportacion =
 
 function leerActual(db: SQLiteDatabase, id: string) {
   return db.getFirstAsync<Usuario & { ultimoCambio: string }>(
-    'SELECT id, nombre, color, ultimo_cambio AS ultimoCambio FROM usuario WHERE id = ?',
+    'SELECT id, nombre, color, avatar, ultimo_cambio AS ultimoCambio FROM usuario WHERE id = ?',
     id
   );
 }
@@ -67,7 +67,12 @@ export function prepararImportacion(datos: Exportacion): Promise<ResumenImportac
       datos.ejercicios.map((ejercicio) => normalizarNombre(ejercicio.nombre))
     );
     return {
-      actual: actual && { id: actual.id, nombre: actual.nombre, color: actual.color },
+      actual: actual && {
+        id: actual.id,
+        nombre: actual.nombre,
+        color: actual.color,
+        avatar: actual.avatar,
+      },
       visto: actual?.ultimoCambio ?? null,
       masAntiguo: actual !== null && ultimoCambio < actual.ultimoCambio,
       entrenamientosPerdidos: guardados
@@ -141,12 +146,15 @@ export function importarDatos(
   visto: string | null
 ): Promise<ResultadoImportacion> {
   const limpio = limpiarNombre(nombre);
-  const { id, color, descansoSegundos, ultimoCambio } = datos.usuario;
+  const { id, color, avatar, descansoSegundos, ultimoCambio } = datos.usuario;
   return enCola(async (db) => {
     if (!limpio) {
       return { ok: false, error: 'vacio' };
     }
-    let resultado: ResultadoImportacion = { ok: true, usuario: { id, nombre: limpio, color } };
+    let resultado: ResultadoImportacion = {
+      ok: true,
+      usuario: { id, nombre: limpio, color, avatar },
+    };
     try {
       await db.withTransactionAsync(async () => {
         const actual = await leerActual(db, id);
@@ -190,15 +198,16 @@ export function importarDatos(
             ? ahora
             : ultimoCambio;
         // La fila no se borra: lleva el descanso en marcha.
-        const valores = [limpio, normalizarNombre(limpio), color, descansoSegundos, cambio, id];
+        const normalizado = normalizarNombre(limpio);
+        const valores = [limpio, normalizado, color, avatar, descansoSegundos, cambio, id];
         await db.runAsync(
           actual
-            ? `UPDATE usuario SET nombre = ?, nombre_normalizado = ?, color = ?,
+            ? `UPDATE usuario SET nombre = ?, nombre_normalizado = ?, color = ?, avatar = ?,
                  descanso_segundos = ?, ultimo_cambio = ?
                WHERE id = ?`
             : `INSERT INTO usuario
-                 (nombre, nombre_normalizado, color, descanso_segundos, ultimo_cambio, id)
-               VALUES (?, ?, ?, ?, ?, ?)`,
+                 (nombre, nombre_normalizado, color, avatar, descanso_segundos, ultimo_cambio, id)
+               VALUES (?, ?, ?, ?, ?, ?, ?)`,
           valores
         );
         await db.runAsync('DELETE FROM entrenamiento WHERE usuario_id = ?', id);

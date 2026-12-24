@@ -153,7 +153,7 @@ export function obtenerGuardado(
 export function leerExportacion(usuarioId: string): Promise<Exportacion> {
   return enCola(async (db) => {
     const usuario = await db.getFirstAsync<Exportacion['usuario']>(
-      `SELECT id, nombre, color, descanso_segundos AS descansoSegundos,
+      `SELECT id, nombre, color, avatar, descanso_segundos AS descansoSegundos,
               ultimo_cambio AS ultimoCambio
        FROM usuario WHERE id = ?`,
       usuarioId
@@ -316,7 +316,7 @@ export function guardarEntrenamiento(usuarioId: string, id: string): Promise<voi
 export function listarUsuariosEnCurso(): Promise<Usuario[]> {
   return enCola((db) =>
     db.getAllAsync<Usuario>(
-      `SELECT u.id, u.nombre, u.color FROM usuario u
+      `SELECT u.id, u.nombre, u.color, u.avatar FROM usuario u
        JOIN entrenamiento e ON e.usuario_id = u.id AND e.estado = 'en_curso'
        ORDER BY u.nombre_normalizado`
     )

@@ -12,10 +12,21 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { DatosUsuario, ResultadoUsuario } from '../db';
-import { colores, coloresUsuario, fuentes, medidas, tamanos, type ColorUsuario } from '../theme';
+import {
+  avataresUsuario,
+  colores,
+  coloresUsuario,
+  fuentes,
+  medidas,
+  tamanos,
+  type AvatarUsuario,
+  type ColorUsuario,
+} from '../theme';
+import { Avatar } from './Avatar';
 import { Boton } from './Boton';
 import { Cabecera } from './Cabecera';
 import { DialogoConfirmacion } from './DialogoConfirmacion';
+import { Disco } from './Disco';
 import { Icono } from './Icono';
 
 const erroresNombre = {
@@ -36,6 +47,7 @@ export function FormularioUsuario({ titulo, textoGuardar, inicial, onGuardar, on
   const insets = useSafeAreaInsets();
   const [nombre, setNombre] = useState(inicial.nombre);
   const [color, setColor] = useState(inicial.color);
+  const [avatar, setAvatar] = useState(inicial.avatar);
   const [errorNombre, setErrorNombre] = useState<string>();
   const [fallo, setFallo] = useState<string>();
   const [confirmando, setConfirmando] = useState(false);
@@ -63,7 +75,7 @@ export function FormularioUsuario({ titulo, textoGuardar, inicial, onGuardar, on
 
   const guardar = () =>
     ejecutar(async () => {
-      const resultado = await onGuardar({ nombre, color });
+      const resultado = await onGuardar({ nombre, color, avatar });
       if (!resultado.ok) setErrorNombre(erroresNombre[resultado.error]);
       return resultado.ok;
     }, 'No se ha podido guardar. Inténtalo de nuevo.');
@@ -134,6 +146,44 @@ export function FormularioUsuario({ titulo, textoGuardar, inicial, onGuardar, on
               })}
             </View>
           </View>
+          <View style={styles.grupo}>
+            <Text style={styles.rotulo}>Avatar</Text>
+            <View accessibilityRole="radiogroup" accessibilityLabel="Avatar" style={styles.rejilla}>
+              {[null, ...(Object.keys(avataresUsuario) as AvatarUsuario[])].map((opcion) => {
+                const elegido = opcion === avatar;
+                const etiqueta = opcion ? avataresUsuario[opcion] : 'Sin avatar';
+                return (
+                  <Pressable
+                    key={etiqueta}
+                    accessibilityRole="radio"
+                    accessibilityLabel={etiqueta}
+                    accessibilityState={{ selected: elegido, checked: elegido }}
+                    onPress={() => setAvatar(opcion)}
+                    style={styles.opcion}
+                  >
+                    <View
+                      style={[
+                        styles.cuadro,
+                        {
+                          backgroundColor: coloresUsuario[color],
+                          borderColor: elegido ? colores.tinta : coloresUsuario[color],
+                        },
+                      ]}
+                    >
+                      {opcion ? (
+                        <Avatar avatar={opcion} tamano={medidas.avatarOpcion} />
+                      ) : (
+                        <Disco tamano={medidas.avatarOpcion} />
+                      )}
+                    </View>
+                    <Text style={[styles.nombreColor, elegido && styles.nombreElegido]}>
+                      {etiqueta}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
           <View style={styles.pie}>
             {fallo && (
               <Text accessibilityRole="alert" style={styles.error}>
@@ -194,6 +244,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   nombreColor: { color: colores.tinta, fontFamily: fuentes.texto, fontSize: tamanos.nota },
+  cuadro: {
+    width: medidas.opcionAvatar,
+    height: medidas.opcionAvatar,
+    borderRadius: medidas.radioTarjeta,
+    borderWidth: 4,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  nombreElegido: { fontFamily: fuentes.textoFuerte },
   // Dentro del scroll y no fijo: sobre el teclado taparía el campo.
   pie: { marginTop: 'auto', gap: 8 },
   texto: { color: colores.tinta, fontFamily: fuentes.texto, fontSize: tamanos.texto },

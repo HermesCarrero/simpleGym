@@ -25,6 +25,19 @@ export const coloresUsuario = {
 
 export type ColorUsuario = keyof typeof coloresUsuario;
 
+export const avataresUsuario = {
+  caballero: 'Caballero',
+  mago: 'Mago',
+  dragon: 'Dragón',
+  princesa: 'Princesa',
+  vikingo: 'Vikingo',
+  elfa: 'Elfa',
+  orco: 'Orco',
+  esqueleto: 'Esqueleto',
+};
+
+export type AvatarUsuario = keyof typeof avataresUsuario;
+
 // En Android el peso va en la familia, sin fontWeight.
 export const fuentes = {
   texto: 'Barlow_400Regular',
@@ -36,9 +49,11 @@ export const fuentes = {
 
 export const tamanos = {
   nombreMenu: 68,
+  nombreMenuMinimo: 27,
   tituloPantalla: 44,
   tituloCabecera: 38,
   nombreTarjeta: 38,
+  nombreTarjetaMinimo: 23,
   campo: 20,
   tituloDialogo: 32,
   tituloEnCurso: 30,
@@ -82,4 +97,8 @@ export const medidas = {
   tarjetaUsuario: 116,
   filaRueda: 84,
   lineaDescanso: 6,
+  avatarTarjeta: 96,
+  avatarMenu: 192,
+  opcionAvatar: 72,
+  avatarOpcion: 64,
 };

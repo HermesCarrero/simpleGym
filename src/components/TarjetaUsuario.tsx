@@ -1,10 +1,12 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import type { UsuarioConUltimo } from '../db';
 import { colores, coloresUsuario, fuentes, medidas, tamanos } from '../theme';
+import { Avatar } from './Avatar';
 import { BotonIcono } from './BotonIcono';
 import { Disco } from './Disco';
 import { fecha } from './fecha';
+import { tamanoNombre } from './tamanoNombre';
 
 type Props = {
   usuario: UsuarioConUltimo;
@@ -12,7 +14,18 @@ type Props = {
   onEditar: () => void;
 };
 
+const MARGEN_LISTA = 16; // el de la pantalla Usuarios
+const HUECO_LAPIZ = 80;
+const JUNTO_AVATAR = 12 + medidas.avatarTarjeta + 8;
+
 export function TarjetaUsuario({ usuario, onElegir, onEditar }: Props) {
+  const { width, fontScale } = useWindowDimensions();
+  // Lo que queda entre el avatar y el lápiz.
+  const ancho = width - 2 * MARGEN_LISTA - JUNTO_AVATAR - HUECO_LAPIZ;
+  const fontSize = tamanoNombre(usuario.nombre, ancho / fontScale, {
+    maximo: tamanos.nombreTarjeta,
+    minimo: tamanos.nombreTarjetaMinimo,
+  });
   const ultimo =
     usuario.ultimoGuardado && `Último: ${fecha(usuario.ultimoGuardado).toLowerCase()}`;
   return (
@@ -26,10 +39,20 @@ export function TarjetaUsuario({ usuario, onElegir, onEditar }: Props) {
         <View style={styles.disco}>
           <Disco tamano={170} />
         </View>
-        <Text style={styles.nombre} numberOfLines={1}>
+        {usuario.avatar && (
+          <View style={styles.avatar}>
+            <Avatar avatar={usuario.avatar} tamano={medidas.avatarTarjeta} />
+          </View>
+        )}
+        <Text
+          style={[styles.nombre, usuario.avatar && [styles.juntoAvatar, { fontSize }]]}
+          numberOfLines={1}
+        >
           {usuario.nombre}
         </Text>
-        {ultimo && <Text style={styles.ultimo}>{ultimo}</Text>}
+        {ultimo && (
+          <Text style={[styles.ultimo, usuario.avatar && styles.juntoAvatar]}>{ultimo}</Text>
+        )}
       </Pressable>
       <View style={styles.zonaLapiz}>
         <View style={styles.lapiz}>
@@ -57,18 +80,20 @@ const styles = StyleSheet.create({
   disco: { position: 'absolute', right: -22, top: -27 },
   nombre: {
     marginLeft: medidas.margen,
-    marginRight: 80,
+    marginRight: HUECO_LAPIZ,
     color: colores.fondo,
     fontFamily: fuentes.tituloFuerte,
     fontSize: tamanos.nombreTarjeta,
   },
   ultimo: {
     marginLeft: medidas.margen,
-    marginRight: 80,
+    marginRight: HUECO_LAPIZ,
     color: colores.fondo,
     fontFamily: fuentes.texto,
     fontSize: tamanos.texto,
   },
+  avatar: { position: 'absolute', left: 12, bottom: 0 },
+  juntoAvatar: { marginLeft: JUNTO_AVATAR },
   zonaLapiz: {
     position: 'absolute',
     pointerEvents: 'box-none',

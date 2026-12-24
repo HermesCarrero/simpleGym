@@ -61,6 +61,10 @@ const MIGRACIONES = [
   ALTER TABLE usuario ADD COLUMN descanso_fin INTEGER;
   ALTER TABLE usuario ADD COLUMN descanso_ejercicio TEXT;
   `,
+  // Clave del avatar (caballero, mago...). NULL = sin avatar.
+  `
+  ALTER TABLE usuario ADD COLUMN avatar TEXT;
+  `,
 ];
 
 export async function migrar(db: SQLiteDatabase): Promise<void> {
