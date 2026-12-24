@@ -1,13 +1,18 @@
 import { randomUUID } from 'expo-crypto';
 
-import type { ColorUsuario } from '../theme';
+import type { AvatarUsuario, ColorUsuario } from '../theme';
 import { enCola } from './conexion';
 import { limpiarNombre, normalizarNombre } from './normalizar';
 
-export type Usuario = { id: string; nombre: string; color: ColorUsuario };
+export type Usuario = {
+  id: string;
+  nombre: string;
+  color: ColorUsuario;
+  avatar: AvatarUsuario | null;
+};
 // ultimoGuardado: inicio de su último entrenamiento guardado.
 export type UsuarioConUltimo = Usuario & { ultimoGuardado: string | null };
-export type DatosUsuario = { nombre: string; color: ColorUsuario };
+export type DatosUsuario = Omit<Usuario, 'id'>;
 export type ResultadoUsuario =
   | { ok: true; usuario: Usuario }
   | { ok: false; error: 'vacio' | 'repetido' };
@@ -15,7 +20,7 @@ export type ResultadoUsuario =
 export function listarUsuarios(): Promise<UsuarioConUltimo[]> {
   return enCola((db) =>
     db.getAllAsync<UsuarioConUltimo>(
-      `SELECT id, nombre, color,
+      `SELECT id, nombre, color, avatar,
          (SELECT MAX(inicio) FROM entrenamiento
           WHERE usuario_id = usuario.id AND estado = 'guardado') AS ultimoGuardado
        FROM usuario ORDER BY nombre_normalizado`
@@ -25,7 +30,7 @@ export function listarUsuarios(): Promise<UsuarioConUltimo[]> {
 
 export function obtenerUsuario(id: string): Promise<Usuario | null> {
   return enCola((db) =>
-    db.getFirstAsync<Usuario>('SELECT id, nombre, color FROM usuario WHERE id = ?', id)
+    db.getFirstAsync<Usuario>('SELECT id, nombre, color, avatar FROM usuario WHERE id = ?', id)
   );
 }
 
@@ -49,16 +54,17 @@ async function guardarNombre(
 }
 
 export function crearUsuario(datos: DatosUsuario): Promise<ResultadoUsuario> {
-  const usuario = { id: randomUUID(), nombre: limpiarNombre(datos.nombre), color: datos.color };
+  const usuario = { ...datos, id: randomUUID(), nombre: limpiarNombre(datos.nombre) };
   return enCola((db) =>
     guardarNombre(usuario, (normalizado, ahora) =>
       db.runAsync(
-        `INSERT INTO usuario (id, nombre, nombre_normalizado, color, ultimo_cambio)
-         VALUES (?, ?, ?, ?, ?)`,
+        `INSERT INTO usuario (id, nombre, nombre_normalizado, color, avatar, ultimo_cambio)
+         VALUES (?, ?, ?, ?, ?, ?)`,
         usuario.id,
         usuario.nombre,
         normalizado,
         usuario.color,
+        usuario.avatar,
         ahora
       )
     )
@@ -66,15 +72,17 @@ export function crearUsuario(datos: DatosUsuario): Promise<ResultadoUsuario> {
 }
 
 export function editarUsuario(id: string, datos: DatosUsuario): Promise<ResultadoUsuario> {
-  const usuario = { id, nombre: limpiarNombre(datos.nombre), color: datos.color };
+  const usuario = { ...datos, id, nombre: limpiarNombre(datos.nombre) };
   return enCola((db) =>
     guardarNombre(usuario, async (normalizado, ahora) => {
       const { changes } = await db.runAsync(
-        `UPDATE usuario SET nombre = ?, nombre_normalizado = ?, color = ?, ultimo_cambio = ?
+        `UPDATE usuario SET nombre = ?, nombre_normalizado = ?, color = ?, avatar = ?,
+           ultimo_cambio = ?
          WHERE id = ?`,
         usuario.nombre,
         normalizado,
         usuario.color,
+        usuario.avatar,
         ahora,
         id
       );
@@ -105,7 +113,7 @@ export function elegirUsuario(id: string): Promise<void> {
 export function obtenerUltimoUsuario(): Promise<Usuario | null> {
   return enCola((db) =>
     db.getFirstAsync<Usuario>(
-      `SELECT u.id, u.nombre, u.color FROM ajuste a
+      `SELECT u.id, u.nombre, u.color, u.avatar FROM ajuste a
        JOIN usuario u ON u.id = a.valor
        WHERE a.clave = 'ultimo_usuario'`
     )

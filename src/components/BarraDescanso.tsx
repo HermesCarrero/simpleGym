@@ -1,9 +1,10 @@
 import { useEffect } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Descanso } from '../db';
-import { colores, fuentes, medidas, tamanos } from '../theme';
+import { fijos, fuentes, medidas, tamanos } from '../theme';
+import { crearEstilos } from './estilos';
 import { minutos } from './numeros';
 import { useRestante } from './useRestante';
 
@@ -15,6 +16,7 @@ type Props = {
 };
 
 export function BarraDescanso({ descanso, nombreUsuario, onCancelar, onFin }: Props) {
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const restante = useRestante(descanso.fin);
   const terminado = restante === 0;
@@ -57,10 +59,10 @@ export function BarraDescanso({ descanso, nombreUsuario, onCancelar, onFin }: Pr
   );
 }
 
-const styles = StyleSheet.create({
-  barra: { backgroundColor: colores.tinta },
-  linea: { height: medidas.lineaDescanso, backgroundColor: colores.lineaDescanso },
-  relleno: { height: medidas.lineaDescanso, backgroundColor: colores.descanso },
+const useStyles = crearEstilos((colores) => ({
+  barra: { backgroundColor: colores.barra },
+  linea: { height: medidas.lineaDescanso, backgroundColor: fijos.lineaDescanso },
+  relleno: { height: medidas.lineaDescanso, backgroundColor: fijos.descanso },
   fila: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -68,17 +70,17 @@ const styles = StyleSheet.create({
     paddingTop: 8,
     paddingHorizontal: medidas.margen,
   },
-  cuenta: { color: colores.fondo, fontFamily: fuentes.tituloFuerte, fontSize: tamanos.cuentaBarra },
+  cuenta: { color: fijos.blanco, fontFamily: fuentes.tituloFuerte, fontSize: tamanos.cuentaBarra },
   textos: { flex: 1 },
-  texto: { color: colores.fondo, fontFamily: fuentes.texto, fontSize: tamanos.nota },
+  texto: { color: fijos.blanco, fontFamily: fuentes.texto, fontSize: tamanos.nota },
   cancelar: {
     minHeight: medidas.zonaTactil,
     justifyContent: 'center',
     paddingHorizontal: 16,
     borderRadius: medidas.radio,
     borderWidth: 1.5,
-    borderColor: colores.bordeCampo,
+    borderColor: fijos.bordeCampo,
   },
   pulsado: { opacity: 0.7 },
-  textoCancelar: { color: colores.fondo, fontFamily: fuentes.textoFuerte, fontSize: tamanos.boton },
-});
+  textoCancelar: { color: fijos.blanco, fontFamily: fuentes.textoFuerte, fontSize: tamanos.boton },
+}));

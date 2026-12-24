@@ -1,15 +1,18 @@
 import { Redirect, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useRef, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Avatar } from '../components/Avatar';
 import { Boton } from '../components/Boton';
 import { DialogoConfirmacion } from '../components/DialogoConfirmacion';
 import { Disco } from '../components/Disco';
 import { EstadoCarga } from '../components/EstadoCarga';
+import { crearEstilos } from '../components/estilos';
 import { fecha } from '../components/fecha';
 import { Fila } from '../components/Fila';
+import { tamanoNombre } from '../components/tamanoNombre';
 import { useCarga } from '../components/useCarga';
 import {
   crearEntrenamiento,
@@ -19,7 +22,7 @@ import {
   obtenerUltimoUsuario,
 } from '../db';
 import { sincronizarAviso } from '../lib/descanso';
-import { colores, coloresUsuario, fuentes, medidas, tamanos } from '../theme';
+import { coloresUsuario, fijos, fuentes, medidas, tamanos } from '../theme';
 
 async function leerMenu() {
   const usuario = await obtenerUltimoUsuario();
@@ -31,8 +34,12 @@ async function leerMenu() {
   return { usuario, enCurso, ultimoGuardado };
 }
 
+const JUNTO_AVATAR = 8 + medidas.avatarMenu;
+
 export default function Menu() {
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
+  const { width, fontScale } = useWindowDimensions();
   const { datos, error, reintentar } = useCarga(leerMenu);
   const [fallo, setFallo] = useState<string>();
   const [confirmando, setConfirmando] = useState(false);
@@ -44,6 +51,11 @@ export default function Menu() {
     return <EstadoCarga error={error} onReintentar={reintentar} />;
   }
   const { usuario, enCurso, ultimoGuardado } = datos;
+  const anchoNombre = width - medidas.margen - JUNTO_AVATAR;
+  const fontSize = tamanoNombre(usuario.nombre, anchoNombre / fontScale, {
+    maximo: tamanos.nombreMenu,
+    minimo: tamanos.nombreMenuMinimo,
+  });
 
   const ejecutar = async (tarea: () => void | Promise<void>, mensaje?: string) => {
     if (ocupado.current) return;
@@ -88,11 +100,16 @@ export default function Menu() {
         <View style={styles.disco}>
           <Disco tamano={medidas.discoMenu} />
         </View>
+        {usuario.avatar && (
+          <View style={styles.avatar}>
+            <Avatar avatar={usuario.avatar} tamano={medidas.avatarMenu} />
+          </View>
+        )}
         <Text
           accessibilityRole="header"
-          style={styles.nombre}
+          style={[styles.nombre, usuario.avatar && [styles.nombreConAvatar, { fontSize }]]}
           numberOfLines={1}
-          adjustsFontSizeToFit
+          adjustsFontSizeToFit={!usuario.avatar}
         >
           {usuario.nombre}
         </Text>
@@ -158,7 +175,7 @@ export default function Menu() {
           <Fila
             icono="ajustes"
             titulo="Opciones"
-            nota="Descanso, exportar e importar"
+            nota="Descanso, aspecto, exportar e importar"
             onPress={() => ejecutar(() => router.navigate('/opciones'))}
           />
           <Fila
@@ -181,17 +198,19 @@ export default function Menu() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = crearEstilos((colores) => ({
   pantalla: { flex: 1, backgroundColor: colores.fondo },
   banda: { justifyContent: 'flex-end', overflow: 'hidden' },
   disco: { position: 'absolute', right: -90, top: -62 },
   nombre: {
     marginHorizontal: medidas.margen,
     marginBottom: 12,
-    color: colores.fondo,
+    color: fijos.blanco,
     fontFamily: fuentes.tituloFuerte,
     fontSize: tamanos.nombreMenu,
   },
+  avatar: { position: 'absolute', right: 8, bottom: 0 },
+  nombreConAvatar: { marginRight: JUNTO_AVATAR },
   contenido: { padding: medidas.margen, gap: 16 },
   enCurso: { gap: 12 },
   tituloEnCurso: {
@@ -202,4 +221,4 @@ const styles = StyleSheet.create({
   fecha: { color: colores.textoSuave, fontFamily: fuentes.texto, fontSize: tamanos.texto },
   texto: { color: colores.tinta, fontFamily: fuentes.texto, fontSize: tamanos.texto },
   error: { color: colores.error, fontFamily: fuentes.textoMedio, fontSize: tamanos.texto },
-});
+}));

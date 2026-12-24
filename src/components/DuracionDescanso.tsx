@@ -1,9 +1,10 @@
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { guardarDuracionDescanso, type Usuario } from '../db';
-import { colores, coloresUsuario, fuentes, medidas, tamanos } from '../theme';
+import { coloresUsuario, fijos, fuentes, medidas, tamanos } from '../theme';
 import { Boton } from './Boton';
+import { crearEstilos } from './estilos';
 import { minutos } from './numeros';
 import { Rueda } from './Rueda';
 
@@ -16,6 +17,7 @@ export type DuracionDescansoRef = { guardarPendiente: () => void };
 type Props = { usuario: Usuario; inicial: number; ref?: Ref<DuracionDescansoRef> };
 
 export function DuracionDescanso({ usuario, inicial, ref }: Props) {
+  const styles = useStyles();
   // Se pone al día al parar la rueda: repintar mientras gira la hace ir a saltos.
   const [segundos, setSegundos] = useState(inicial);
   const [recolocar, setRecolocar] = useState(0);
@@ -132,7 +134,7 @@ export function DuracionDescanso({ usuario, inicial, ref }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = crearEstilos((colores) => ({
   bloque: { gap: 16 },
   titulo: {
     color: colores.tinta,
@@ -152,7 +154,7 @@ const styles = StyleSheet.create({
   },
   pulsado: { opacity: 0.7 },
   textoRapido: { color: colores.tinta, fontFamily: fuentes.textoFuerte, fontSize: tamanos.rapido },
-  textoActivo: { color: colores.fondo },
+  textoActivo: { color: fijos.blanco },
   nota: { color: colores.textoSuave, fontFamily: fuentes.texto, fontSize: tamanos.nota },
   error: { color: colores.error, fontFamily: fuentes.textoMedio, fontSize: tamanos.texto },
-});
+}));

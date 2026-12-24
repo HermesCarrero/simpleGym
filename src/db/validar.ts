@@ -1,5 +1,5 @@
 // Sin dependencias del móvil, para poder comprobarlo.
-import { coloresUsuario, type ColorUsuario } from '../theme';
+import { avataresUsuario, coloresUsuario, type AvatarUsuario, type ColorUsuario } from '../theme';
 import type { CambioSerie, Exportacion, Serie } from './entrenamientos';
 import { limpiarNombre, normalizarNombre } from './normalizar';
 
@@ -74,7 +74,7 @@ function ids(): (valor: unknown) => string {
 // Copia campo a campo: lo que sobre en el archivo no pasa.
 function leer(archivo: Record<string, unknown>): Exportacion {
   const usuario = objeto(archivo.usuario);
-  const { color, ultimoCambio } = usuario;
+  const { color, avatar, ultimoCambio } = usuario;
   exigir(typeof color === 'string' && Object.hasOwn(coloresUsuario, color));
   exigir(typeof ultimoCambio === 'string' && fecha(ultimoCambio));
 
@@ -135,6 +135,11 @@ function leer(archivo: Record<string, unknown>): Exportacion {
       id: ids()(usuario.id),
       nombre: nombre(usuario.nombre, 30),
       color: color as ColorUsuario,
+      // Opcional: si falta o no se conoce, se importa sin avatar.
+      avatar:
+        typeof avatar === 'string' && Object.hasOwn(avataresUsuario, avatar)
+          ? (avatar as AvatarUsuario)
+          : null,
       descansoSegundos: descanso(usuario.descansoSegundos),
       ultimoCambio,
     },

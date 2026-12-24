@@ -2,7 +2,7 @@ import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colores, fuentes, medidas, tamanos } from '../theme';
+import { fijos, fuentes, medidas, tamanos } from '../theme';
 import { BotonIcono } from './BotonIcono';
 
 type Props = {
@@ -23,7 +23,7 @@ export function Cabecera({ color, titulo, subtitulo, nombreUsuario, onAtras, onE
         <View style={styles.fila}>
           {onAtras && (
             <View style={styles.atras}>
-              <BotonIcono icono="atras" etiqueta="Atrás" color={colores.fondo} onPress={onAtras} />
+              <BotonIcono icono="atras" etiqueta="Atrás" color={fijos.blanco} onPress={onAtras} />
             </View>
           )}
           {nombreUsuario && (
@@ -41,7 +41,7 @@ export function Cabecera({ color, titulo, subtitulo, nombreUsuario, onAtras, onE
           <BotonIcono
             icono="lapiz"
             etiqueta="Cambiar nombre"
-            color={colores.fondo}
+            color={fijos.blanco}
             onPress={onEditar}
           />
         )}
@@ -58,16 +58,16 @@ const styles = StyleSheet.create({
   atras: { marginLeft: -12, marginRight: 4 },
   usuario: {
     flex: 1,
-    color: colores.fondo,
+    color: fijos.blanco,
     fontFamily: fuentes.textoFuerte,
     fontSize: tamanos.texto,
   },
   filaTitulo: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   titulo: {
     flex: 1,
-    color: colores.fondo,
+    color: fijos.blanco,
     fontFamily: fuentes.tituloFuerte,
     fontSize: tamanos.tituloCabecera,
   },
-  subtitulo: { color: colores.fondo, fontFamily: fuentes.texto, fontSize: tamanos.texto },
+  subtitulo: { color: fijos.blanco, fontFamily: fuentes.texto, fontSize: tamanos.texto },
 });

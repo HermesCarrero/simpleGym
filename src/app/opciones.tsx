@@ -1,17 +1,19 @@
 import { Redirect, router } from 'expo-router';
 import { useRef, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Aspecto } from '../components/Aspecto';
 import { Boton } from '../components/Boton';
 import { Cabecera } from '../components/Cabecera';
 import { DuracionDescanso, type DuracionDescansoRef } from '../components/DuracionDescanso';
 import { EstadoCarga } from '../components/EstadoCarga';
 import { ImportarDatos } from '../components/ImportarDatos';
+import { crearEstilos } from '../components/estilos';
 import { useCarga } from '../components/useCarga';
-import { obtenerDuracionDescanso, obtenerUltimoUsuario } from '../db';
+import { obtenerDuracionDescanso, obtenerTema, obtenerUltimoUsuario } from '../db';
 import { compartirDatos, guardarEnMovil } from '../lib/exportar';
-import { colores, coloresUsuario, fuentes, medidas, tamanos } from '../theme';
+import { coloresUsuario, fuentes, medidas, tamanos } from '../theme';
 
 // Sube con cada importación, para que la rueda se vuelva a montar con lo importado.
 let importaciones = 0;
@@ -19,11 +21,15 @@ let importaciones = 0;
 async function leerOpciones() {
   const usuario = await obtenerUltimoUsuario();
   if (!usuario) return null;
-  const segundos = await obtenerDuracionDescanso(usuario.id);
-  return { usuario, segundos, version: importaciones };
+  const [segundos, tema] = await Promise.all([
+    obtenerDuracionDescanso(usuario.id),
+    obtenerTema(),
+  ]);
+  return { usuario, segundos, tema, version: importaciones };
 }
 
 export default function Opciones() {
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const { datos, error, reintentar } = useCarga(leerOpciones);
   const [fallo, setFallo] = useState<string>();
@@ -35,7 +41,7 @@ export default function Opciones() {
   if (datos === undefined || error) {
     return <EstadoCarga error={error} onReintentar={reintentar} />;
   }
-  const { usuario, segundos, version } = datos;
+  const { usuario, segundos, tema, version } = datos;
 
   const exportar = async (tarea: () => Promise<void>, mensaje: string) => {
     if (ocupado.current) return;
@@ -72,6 +78,8 @@ export default function Opciones() {
           usuario={usuario}
           inicial={segundos}
         />
+        <View style={styles.separador} />
+        <Aspecto color={coloresUsuario[usuario.color]} inicial={tema} />
         <View style={styles.separador} />
         <View style={styles.seccion}>
           <Text accessibilityRole="header" style={styles.titulo}>
@@ -137,7 +145,7 @@ export default function Opciones() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = crearEstilos((colores) => ({
   pantalla: { flex: 1, backgroundColor: colores.fondo },
   contenido: { padding: medidas.margen },
   separador: { height: 1, backgroundColor: colores.linea, marginVertical: 22 },
@@ -150,4 +158,4 @@ const styles = StyleSheet.create({
   texto: { color: colores.textoSuave, fontFamily: fuentes.texto, fontSize: tamanos.texto },
   hecho: { color: colores.tinta, fontFamily: fuentes.texto, fontSize: tamanos.texto },
   error: { color: colores.error, fontFamily: fuentes.textoMedio, fontSize: tamanos.texto },
-});
+}));

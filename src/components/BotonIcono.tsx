@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet } from 'react-native';
 
-import { colores, medidas } from '../theme';
+import { medidas } from '../theme';
+import { useColores } from './estilos';
 import { Icono, type NombreIcono } from './Icono';
 
 type Props = {
@@ -10,7 +11,8 @@ type Props = {
   color?: string;
 };
 
-export function BotonIcono({ icono, etiqueta, onPress, color = colores.tinta }: Props) {
+export function BotonIcono({ icono, etiqueta, onPress, color }: Props) {
+  const colores = useColores();
   return (
     <Pressable
       accessibilityRole="button"
@@ -18,7 +20,7 @@ export function BotonIcono({ icono, etiqueta, onPress, color = colores.tinta }: 
       onPress={onPress}
       style={({ pressed }) => [styles.boton, pressed && styles.pulsado]}
     >
-      <Icono nombre={icono} color={color} />
+      <Icono nombre={icono} color={color ?? colores.tinta} />
     </Pressable>
   );
 }

@@ -11,7 +11,7 @@ const DOCUMENTOS =
 const carpeta = () => new Directory(Paths.cache, 'exportar');
 
 // Con la fecha local. Un nombre sin letras ni números latinos se omite.
-function nombreDeArchivo(nombre: string, fecha: Date): string {
+export function nombreDeArchivo(nombre: string, fecha: Date, extension: string): string {
   const usuario = nombre
     .toLowerCase()
     .normalize('NFD')
@@ -21,7 +21,7 @@ function nombreDeArchivo(nombre: string, fecha: Date): string {
   const dia = [fecha.getFullYear(), fecha.getMonth() + 1, fecha.getDate()]
     .map((parte) => String(parte).padStart(2, '0'))
     .join('-');
-  return `${['simplegym', usuario, dia].filter(Boolean).join('-')}.json`;
+  return `${['simplegym', usuario, dia].filter(Boolean).join('-')}.${extension}`;
 }
 
 export function borrarExportaciones(): void {
@@ -33,19 +33,25 @@ export function borrarExportaciones(): void {
 
 // Crea el archivo y abre el menú de compartir. No se borra al volver: la otra app puede seguir
 // leyéndolo; se borra en la siguiente exportación.
-export async function compartirDatos(usuarioId: string): Promise<void> {
-  const datos = await leerExportacion(usuarioId);
+export async function compartir(
+  nombre: string,
+  tipo: string,
+  contenido: string | Uint8Array
+): Promise<void> {
   borrarExportaciones();
   const directorio = carpeta();
   directorio.create();
-  const archivo = new File(directorio, nombreDeArchivo(datos.usuario.nombre, new Date()));
-  await archivo.write(JSON.stringify(datos));
-  await shareAsync(archivo.uri, { mimeType: TIPO });
+  const archivo = new File(directorio, nombre);
+  await archivo.write(contenido);
+  await shareAsync(archivo.uri, { mimeType: tipo });
 }
 
 // Abre la ventana de Android para elegir carpeta y crea ahí el archivo. false: se canceló.
-export async function guardarEnMovil(usuarioId: string): Promise<boolean> {
-  const datos = await leerExportacion(usuarioId);
+export async function guardar(
+  nombre: string,
+  tipo: string,
+  contenido: string | Uint8Array
+): Promise<boolean> {
   let directorio: Directory;
   try {
     directorio = await Directory.pickDirectoryAsync(DOCUMENTOS);
@@ -56,9 +62,9 @@ export async function guardarEnMovil(usuarioId: string): Promise<boolean> {
     throw error;
   }
   // Si el nombre ya existe, Android le añade un número: no se pisa ninguna copia.
-  const archivo = directorio.createFile(nombreDeArchivo(datos.usuario.nombre, new Date()), TIPO);
+  const archivo = directorio.createFile(nombre, tipo);
   try {
-    await archivo.write(JSON.stringify(datos));
+    await archivo.write(contenido);
   } catch (error) {
     try {
       archivo.delete();
@@ -68,4 +74,17 @@ export async function guardarEnMovil(usuarioId: string): Promise<boolean> {
     throw error;
   }
   return true;
+}
+
+export async function compartirDatos(usuarioId: string): Promise<void> {
+  const datos = await leerExportacion(usuarioId);
+  const nombre = nombreDeArchivo(datos.usuario.nombre, new Date(), 'json');
+  await compartir(nombre, TIPO, JSON.stringify(datos));
+}
+
+// false: se canceló.
+export async function guardarEnMovil(usuarioId: string): Promise<boolean> {
+  const datos = await leerExportacion(usuarioId);
+  const nombre = nombreDeArchivo(datos.usuario.nombre, new Date(), 'json');
+  return guardar(nombre, TIPO, JSON.stringify(datos));
 }

@@ -1,13 +1,39 @@
-export const colores = {
+const claro = {
   tinta: '#15171c',
   textoSuave: '#565c66',
   linea: '#d9dce1',
   fondo: '#ffffff',
   fondoSuave: '#f1f2f4',
   bordeCampo: '#858b95',
-  descanso: '#f2b705',
   velo: 'rgba(15,17,22,0.68)',
   error: '#b91c24',
+  /** Fondo de la barra de descanso. */
+  barra: '#15171c',
+};
+
+export type Paleta = typeof claro;
+
+export const paletas: { light: Paleta; dark: Paleta } = {
+  light: claro,
+  dark: {
+    tinta: '#f1f2f4',
+    textoSuave: '#a9afb9',
+    linea: '#2e323a',
+    fondo: '#121419',
+    fondoSuave: '#1e2128',
+    bordeCampo: '#7d8490',
+    velo: 'rgba(0,0,0,0.68)',
+    error: '#ff8f94',
+    barra: '#1e2128',
+  },
+};
+
+/** No cambian con el modo. */
+export const fijos = {
+  blanco: '#ffffff',
+  tinta: '#15171c',
+  bordeCampo: '#858b95',
+  descanso: '#f2b705',
   discoCentro: '#c9ced6',
   lineaDescanso: '#4a4f59',
 };
@@ -25,6 +51,19 @@ export const coloresUsuario = {
 
 export type ColorUsuario = keyof typeof coloresUsuario;
 
+export const avataresUsuario = {
+  caballero: 'Caballero',
+  mago: 'Mago',
+  dragon: 'Dragón',
+  princesa: 'Princesa',
+  vikingo: 'Vikingo',
+  elfa: 'Elfa',
+  orco: 'Orco',
+  esqueleto: 'Esqueleto',
+};
+
+export type AvatarUsuario = keyof typeof avataresUsuario;
+
 // En Android el peso va en la familia, sin fontWeight.
 export const fuentes = {
   texto: 'Barlow_400Regular',
@@ -36,9 +75,11 @@ export const fuentes = {
 
 export const tamanos = {
   nombreMenu: 68,
+  nombreMenuMinimo: 27,
   tituloPantalla: 44,
   tituloCabecera: 38,
   nombreTarjeta: 38,
+  nombreTarjetaMinimo: 23,
   campo: 20,
   tituloDialogo: 32,
   tituloEnCurso: 30,
@@ -82,4 +123,8 @@ export const medidas = {
   tarjetaUsuario: 116,
   filaRueda: 84,
   lineaDescanso: 6,
+  avatarTarjeta: 96,
+  avatarMenu: 192,
+  opcionAvatar: 72,
+  avatarOpcion: 64,
 };

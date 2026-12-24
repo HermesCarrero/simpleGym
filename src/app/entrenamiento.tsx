@@ -6,7 +6,6 @@ import {
   KeyboardAvoidingView,
   Linking,
   ScrollView,
-  StyleSheet,
   Text,
   View,
 } from 'react-native';
@@ -17,6 +16,7 @@ import { Boton } from '../components/Boton';
 import { BotonIcono } from '../components/BotonIcono';
 import { DialogoConfirmacion } from '../components/DialogoConfirmacion';
 import { EstadoCarga } from '../components/EstadoCarga';
+import { crearEstilos } from '../components/estilos';
 import { fecha } from '../components/fecha';
 import { PestanasUsuarios } from '../components/PestanasUsuarios';
 import { TarjetaEjercicio } from '../components/TarjetaEjercicio';
@@ -40,7 +40,7 @@ import {
   type Serie,
 } from '../db';
 import { hayPermisoDeAviso, sincronizarAviso } from '../lib/descanso';
-import { colores, coloresUsuario, fuentes, medidas, tamanos } from '../theme';
+import { coloresUsuario, fijos, fuentes, medidas, tamanos } from '../theme';
 
 async function leerEntrenamiento() {
   const usuario = await obtenerUltimoUsuario();
@@ -68,6 +68,7 @@ type AGuardar = {
 const tieneDatos = (serie: Serie) => serie.repeticiones !== null || serie.peso !== null;
 
 export default function Entrenamiento() {
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const { datos, error, reintentar } = useCarga(leerEntrenamiento);
   const [fallo, setFallo] = useState<string>();
@@ -284,7 +285,7 @@ export default function Entrenamiento() {
           <BotonIcono
             icono="atras"
             etiqueta="Atrás"
-            color={colores.fondo}
+            color={fijos.blanco}
             onPress={() => router.back()}
           />
           <Text accessibilityRole="header" style={styles.fecha}>
@@ -445,7 +446,7 @@ export default function Entrenamiento() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = crearEstilos((colores) => ({
   pantalla: { flex: 1, backgroundColor: colores.fondo },
   banda: { gap: 8 },
   // 8 y no el margen: el hueco del botón de atrás pone el resto.
@@ -458,7 +459,7 @@ const styles = StyleSheet.create({
   },
   fecha: {
     flex: 1,
-    color: colores.fondo,
+    color: fijos.blanco,
     fontFamily: fuentes.tituloFuerte,
     fontSize: tamanos.tituloSeccion,
   },
@@ -466,4 +467,4 @@ const styles = StyleSheet.create({
   contenido: { padding: medidas.margen, gap: 16 },
   texto: { color: colores.tinta, fontFamily: fuentes.texto, fontSize: tamanos.texto },
   error: { color: colores.error, fontFamily: fuentes.textoMedio, fontSize: tamanos.texto },
-});
+}));

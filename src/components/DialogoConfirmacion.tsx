@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colores, fuentes, medidas, tamanos } from '../theme';
+import { fuentes, medidas, tamanos } from '../theme';
 import { Boton } from './Boton';
+import { crearEstilos } from './estilos';
 
 type Props = {
   visible: boolean;
@@ -24,6 +25,7 @@ export function DialogoConfirmacion({
   onCancelar,
   children,
 }: Props) {
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   return (
     <Modal
@@ -58,7 +60,7 @@ export function DialogoConfirmacion({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = crearEstilos((colores) => ({
   velo: { flex: 1, justifyContent: 'flex-end', backgroundColor: colores.velo },
   panel: {
     maxHeight: '100%',
@@ -76,4 +78,4 @@ const styles = StyleSheet.create({
     fontFamily: fuentes.tituloFuerte,
     fontSize: tamanos.tituloDialogo,
   },
-});
+}));

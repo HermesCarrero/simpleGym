@@ -1,14 +1,13 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, Text } from 'react-native';
 
-import { colores, fuentes, medidas, tamanos } from '../theme';
+import { fijos, fuentes, medidas, tamanos } from '../theme';
+import { crearEstilos, useColores } from './estilos';
 import { Icono, type NombreIcono } from './Icono';
 
 type Props = {
   texto: string;
   onPress: () => void;
   variante?: 'principal' | 'claro' | 'contorno' | 'texto';
-  /** Fondo de la variante principal. */
-  color?: string;
   icono?: NombreIcono;
   desactivado?: boolean;
   alto?: number;
@@ -19,13 +18,15 @@ export function Boton({
   texto,
   onPress,
   variante = 'principal',
-  color = colores.tinta,
   icono,
   desactivado = false,
   alto,
   tamanoTexto = tamanos.boton,
 }: Props) {
-  const colorTexto = variante === 'principal' ? colores.fondo : colores.tinta;
+  const styles = useStyles();
+  const colores = useColores();
+  const colorTexto =
+    variante === 'principal' ? colores.fondo : variante === 'claro' ? fijos.tinta : colores.tinta;
   return (
     <Pressable
       accessibilityRole="button"
@@ -35,7 +36,7 @@ export function Boton({
       style={({ pressed }) => [
         styles.boton,
         alto !== undefined && { minHeight: alto },
-        variante === 'principal' && { backgroundColor: color },
+        variante === 'principal' && styles.principal,
         variante === 'claro' && styles.claro,
         variante === 'contorno' && styles.contorno,
         pressed && styles.pulsado,
@@ -48,7 +49,7 @@ export function Boton({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = crearEstilos((colores) => ({
   boton: {
     minHeight: 52,
     borderRadius: medidas.radio,
@@ -59,9 +60,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
   },
-  claro: { backgroundColor: colores.fondo },
+  principal: { backgroundColor: colores.tinta },
+  claro: { backgroundColor: fijos.blanco },
   contorno: { borderWidth: 2, borderColor: colores.tinta },
   pulsado: { opacity: 0.7 },
   desactivado: { opacity: 0.4 },
   texto: { fontFamily: fuentes.textoFuerte, textAlign: 'center' },
-});
+}));

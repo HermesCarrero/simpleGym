@@ -1,11 +1,14 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
-import { colores, fuentes, medidas, tamanos } from '../theme';
+import { fuentes, medidas, tamanos } from '../theme';
 import { Icono, type NombreIcono } from './Icono';
+import { crearEstilos, useColores } from './estilos';
 
 type Props = { icono?: NombreIcono; titulo: string; nota?: string; onPress: () => void };
 
 export function Fila({ icono, titulo, nota, onPress }: Props) {
+  const styles = useStyles();
+  const colores = useColores();
   return (
     <Pressable
       accessibilityRole="button"
@@ -22,7 +25,7 @@ export function Fila({ icono, titulo, nota, onPress }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = crearEstilos((colores) => ({
   fila: {
     minHeight: medidas.fila,
     flexDirection: 'row',
@@ -36,4 +39,4 @@ const styles = StyleSheet.create({
   textos: { flex: 1 },
   titulo: { color: colores.tinta, fontFamily: fuentes.textoFuerte, fontSize: tamanos.fila },
   nota: { color: colores.textoSuave, fontFamily: fuentes.texto, fontSize: tamanos.nota },
-});
+}));

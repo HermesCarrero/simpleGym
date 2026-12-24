@@ -3,7 +3,6 @@ import { useCallback, useRef, useState } from 'react';
 import {
   KeyboardAvoidingView,
   ScrollView,
-  StyleSheet,
   Text,
   TextInput,
   View,
@@ -15,9 +14,10 @@ import { Boton } from '../components/Boton';
 import { Cabecera } from '../components/Cabecera';
 import { EstadoCarga } from '../components/EstadoCarga';
 import { Fila } from '../components/Fila';
+import { crearEstilos } from '../components/estilos';
 import { useCarga } from '../components/useCarga';
 import { anadirEjercicio, listarEjercicios, normalizarNombre, obtenerUsuario } from '../db';
-import { colores, coloresUsuario, fuentes, medidas, tamanos } from '../theme';
+import { coloresUsuario, fuentes, medidas, tamanos } from '../theme';
 
 const erroresNombre = {
   vacio: 'Escribe un nombre',
@@ -25,6 +25,7 @@ const erroresNombre = {
 };
 
 export default function EjercicioNuevo() {
+  const styles = useStyles();
   const { usuarioId } = useLocalSearchParams<{ usuarioId: string }>();
   const insets = useSafeAreaInsets();
   const leer = useCallback(async () => {
@@ -129,7 +130,7 @@ export default function EjercicioNuevo() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = crearEstilos((colores) => ({
   pantalla: { flex: 1, backgroundColor: colores.fondo },
   contenido: { padding: medidas.margen, gap: 16 },
   grupo: { gap: 8 },
@@ -145,4 +146,4 @@ const styles = StyleSheet.create({
     fontSize: tamanos.campo,
   },
   error: { color: colores.error, fontFamily: fuentes.textoMedio, fontSize: tamanos.texto },
-});
+}));
