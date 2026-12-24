@@ -4,6 +4,7 @@ import { Barlow_600SemiBold } from '@expo-google-fonts/barlow/600SemiBold';
 import { BarlowCondensed_600SemiBold } from '@expo-google-fonts/barlow-condensed/600SemiBold';
 import { BarlowCondensed_700Bold } from '@expo-google-fonts/barlow-condensed/700Bold';
 import { useFonts } from 'expo-font';
+import { NavigationBar } from 'expo-navigation-bar';
 import { DarkTheme, DefaultTheme, SplashScreen, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
@@ -56,6 +57,7 @@ export default function Layout() {
         <Stack screenOptions={{ headerShown: false }} />
       </ThemeProvider>
       <StatusBar style="auto" />
+      <NavigationBar style="auto" />
     </SafeAreaProvider>
   );
 }
