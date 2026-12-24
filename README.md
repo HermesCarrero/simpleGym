@@ -71,6 +71,21 @@ Necesitas un móvil con Android 7 o posterior y procesador de 64 bits (arm64), c
 3. Android te pedirá permiso para instalar apps desde el navegador, porque esta no viene de Google Play. Acéptalo y pulsa **Instalar**.
 4. Permite las notificaciones: hacen falta para la alarma del descanso.
 
+### ¿Android te pide analizar la aplicación?
+
+Es normal y no significa que haya encontrado nada malo. Al instalarla puede salir un aviso de **Google Play Protect**, el sistema de seguridad de Android:
+
+1. Pulsa **Analizar aplicación**. Si no ves el botón, abre antes **Más detalles**.
+2. Espera unos segundos a que termine. Necesitas conexión a internet.
+3. Cuando diga que se puede instalar, pulsa **Instalar**.
+
+Los textos pueden cambiar un poco según el móvil.
+
+**¿Por qué ocurre?** Play Protect ya conoce las aplicaciones de Google Play. simpleGym se descarga desde aquí y es nueva, así que Google todavía no la ha visto lo suficiente y propone revisarla antes de instalarla. Les pasa a muchas aplicaciones que se instalan fuera de la tienda, y puede repetirse con cada versión nueva.
+
+> [!TIP]
+> Descarga simpleGym solo desde esta página. Si el análisis dijera que la aplicación es dañina, no la instales y [avísanos](https://github.com/HermesCarrero/simpleGym/issues).
+
 <details>
 <summary><b>Para desarrolladores</b></summary>
 
