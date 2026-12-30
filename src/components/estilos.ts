@@ -10,6 +10,12 @@ export function useColores(): Paleta {
   return paletas[useModo()];
 }
 
+/** Color de las gráficas: el del usuario, salvo en oscuro, donde no contrasta con el fondo. */
+export function useTrazo(color: string) {
+  const colores = useColores();
+  return useModo() === 'dark' ? colores.tinta : color;
+}
+
 // El tipo de una hoja no se exporta: se toma de `StyleSheet.create`.
 type Hoja = Parameters<typeof StyleSheet.create>[0];
 
