@@ -92,6 +92,18 @@ export function iniciarDescanso(usuarioId: string, ejercicio: string): Promise<v
   });
 }
 
+// Solo si es ese: puede haberse iniciado otro después.
+export function cancelarDescansoQueTermina(usuarioId: string, fin: number): Promise<void> {
+  return enCola(async (db) => {
+    const fila = await db.getFirstAsync(
+      'SELECT id FROM usuario WHERE id = ? AND descanso_fin = ?',
+      usuarioId,
+      fin
+    );
+    if (fila) await quitarDescanso(db, usuarioId);
+  });
+}
+
 export function cancelarDescanso(usuarioId: string): Promise<void> {
   return enCola((db) => quitarDescanso(db, usuarioId));
 }

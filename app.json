@@ -3,7 +3,7 @@
     "name": "simpleGym",
     "scheme": "simplegym",
     "slug": "simpleGym",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -12,6 +12,7 @@
     },
     "android": {
       "package": "com.simplegym.app",
+      "versionCode": 2,
       "allowBackup": false,
       "adaptiveIcon": {
         "backgroundColor": "#f2b705",
@@ -28,7 +29,6 @@
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
         "android.permission.ACCESS_NOTIFICATION_POLICY",
-        "android.permission.FOREGROUND_SERVICE",
         "android.permission.READ_APP_BADGE",
         "com.google.android.c2dm.permission.RECEIVE",
         "com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE",
@@ -64,20 +64,6 @@
           "backgroundColor": "#f2b705",
           "image": "./assets/splash-icon.png",
           "imageWidth": 200
-        }
-      ],
-      [
-        "react-native-notify-kit",
-        {
-          "android": {
-            "icons": [
-              {
-                "name": "notificacion",
-                "path": "./assets/notificacion.png",
-                "type": "small"
-              }
-            ]
-          }
         }
       ]
     ]

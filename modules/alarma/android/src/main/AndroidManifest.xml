@@ -1,0 +1,15 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <!-- Tipo reservado, entre otras, a las apps con permiso de alarma exacta. -->
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED" />
+  <uses-permission android:name="android.permission.VIBRATE" />
+  <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+  <application>
+    <receiver android:name=".ReceptorAlarma" android:exported="false" />
+    <service
+      android:name=".ServicioAlarma"
+      android:exported="false"
+      android:foregroundServiceType="systemExempted" />
+  </application>
+</manifest>

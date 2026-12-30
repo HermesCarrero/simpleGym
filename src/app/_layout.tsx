@@ -12,6 +12,7 @@ import { useEffect, useState } from 'react';
 import { Appearance } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { AvisoAlarma } from '../components/AvisoAlarma';
 import { useColores, useModo } from '../components/estilos';
 import { obtenerTema } from '../db';
 
@@ -56,6 +57,7 @@ export default function Layout() {
       <ThemeProvider value={{ ...base, colors: { ...base.colors, background: fondo } }}>
         <Stack screenOptions={{ headerShown: false }} />
       </ThemeProvider>
+      <AvisoAlarma />
       <StatusBar style="auto" />
       <NavigationBar style="auto" />
     </SafeAreaProvider>
