@@ -71,7 +71,9 @@ export function Grafica({ puntos, medida, color, elegida, onElegir }: Props) {
           accessibilityRole="image"
           accessibilityLabel={`Gráfica: de ${textoValor(primero.valor, medida)}, el ${fecha(
             primero.marca.inicio
-          )}, a ${textoValor(ultimo.valor, medida)}, el ${fecha(ultimo.marca.inicio)}`}
+          ).toLowerCase()}, a ${textoValor(ultimo.valor, medida)}, el ${fecha(
+            ultimo.marca.inicio
+          ).toLowerCase()}`}
           onPress={(e) => tocar(e.nativeEvent.locationX)}
           style={styles.zona}
         >

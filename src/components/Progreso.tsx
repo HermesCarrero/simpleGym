@@ -45,9 +45,11 @@ export function Progreso({ marcas, color }: { marcas: Marca[]; color: string }) 
   const visibles = puntosDesde(puntos, periodo.dias, new Date());
 
   return (
-    // Tocar en cualquier otro sitio cierra la ventana del punto.
+    // Tocar en cualquier otro sitio cierra la ventana del punto. Sin importantForAccessibility,
+    // TalkBack leería toda la ficha como un solo botón.
     <Pressable
       accessible={false}
+      importantForAccessibility="no"
       onPress={() => setMarcaElegida(undefined)}
       style={styles.contenido}
     >
