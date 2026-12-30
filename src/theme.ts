@@ -101,6 +101,9 @@ export const tamanos = {
   rapido: 17,
   cuentaBarra: 50,
   cuentaPestana: 20,
+  record: 56,
+  cifraResumen: 46,
+  marcaPunto: 24,
 };
 
 export const medidas = {
@@ -127,4 +130,7 @@ export const medidas = {
   avatarMenu: 192,
   opcionAvatar: 72,
   avatarOpcion: 64,
+  grafica: 190,
+  lineaMini: 32,
+  barraSemana: 24,
 };

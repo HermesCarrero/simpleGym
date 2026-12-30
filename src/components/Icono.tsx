@@ -12,6 +12,7 @@ const trazos = {
   papelera: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13',
   reloj: 'M12 8v5l3 2M9 2h6M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16z',
   siguiente: 'M9 5l7 7-7 7',
+  grafica: 'M4 4v16h16M8 15l4-5 3 3 5-7',
   ajustes: 'M4 7h10M18 7h2M16 5v4M4 17h4M12 17h8M10 15v4',
   usuarios:
     'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7M18 15a7 7 0 0 1 4 6',

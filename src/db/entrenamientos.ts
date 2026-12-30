@@ -117,6 +117,19 @@ export function obtenerEntrenamientoEnCurso(
   });
 }
 
+// Con todas sus series, del más reciente al más antiguo.
+export function listarGuardadosCompletos(usuarioId: string): Promise<EntrenamientoGuardado[]> {
+  return enCola(async (db) => {
+    const guardados = await leerEntrenamientos(
+      db,
+      "e.usuario_id = ? AND e.estado = 'guardado'",
+      usuarioId
+    );
+    // Todo guardado tiene su descanso.
+    return guardados as EntrenamientoGuardado[];
+  });
+}
+
 export function listarGuardados(usuarioId: string): Promise<ResumenGuardado[]> {
   return enCola(async (db) => {
     const guardados = await leerEntrenamientos(
