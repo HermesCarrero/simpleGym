@@ -25,6 +25,25 @@ Un ejercicio se apunta así:
 | Serie 2 | 8 | 65 |
 | Serie 3 | 6 | 70 |
 
+## Así se ve
+
+| Tu menú | El entrenamiento | Las marcas |
+|:---:|:---:|:---:|
+| <img src="assets/readme/capturas/menu.png" alt="Menú de Ana, con su avatar, el entrenamiento en curso y los accesos a guardados, ejercicios y opciones" width="220"> | <img src="assets/readme/capturas/entrenamiento.png" alt="Entrenamiento con dos ejercicios, sus series y la cuenta atrás del descanso abajo" width="220"> | <img src="assets/readme/capturas/marcas.png" alt="Marcas de press banca en tres días distintos" width="220"> |
+| Continúa donde lo dejaste o consulta lo que ya has hecho. | Apuntas las series, ves lo que hiciste la última vez y tocas el reloj para descansar. | Cada ejercicio, con lo que has levantado cada día. |
+
+| El historial | El modo oscuro | El final del descanso |
+|:---:|:---:|:---:|
+| <img src="assets/readme/capturas/guardados.png" alt="Lista de entrenamientos guardados, por fecha" width="220"> | <img src="assets/readme/capturas/oscuro.png" alt="El mismo entrenamiento en modo oscuro" width="220"> | <img src="assets/readme/capturas/alarma.png" alt="Aviso de descanso terminado encima del entrenamiento, con el botón Parar" width="220"> |
+| Todos tus entrenamientos, por fecha. | Siempre, nunca o cuando lo use tu móvil. | Suena la alarma y la paras con un toque. |
+
+Con el móvil bloqueado, la cuenta atrás y la alarma se manejan desde la notificación:
+
+<p align="center">
+  <img src="assets/readme/capturas/notificacion-cuenta.png" alt="Notificación con la cuenta atrás, 01:22, y el botón Cancelar" width="48%">
+  <img src="assets/readme/capturas/notificacion-alarma.png" alt="Notificación de descanso terminado, con el botón Parar" width="48%">
+</p>
+
 ## Gratis
 
 No se paga por descargarla ni por usarla. No hay anuncios, suscripciones ni funciones de pago.
