@@ -39,10 +39,17 @@ import {
   type EjercicioEnCurso,
   type Serie,
 } from '../db';
-import { hayPermisoDeAviso, sincronizarAviso } from '../lib/descanso';
+import {
+  aplicarCanceladas,
+  escucharCanceladas,
+  hayPermisoDeAviso,
+  sincronizarAviso,
+} from '../lib/descanso';
 import { coloresUsuario, fijos, fuentes, medidas, tamanos } from '../theme';
 
 async function leerEntrenamiento() {
+  // Si falla, se queda para la próxima lectura.
+  await aplicarCanceladas().catch(() => {});
   const usuario = await obtenerUltimoUsuario();
   if (!usuario) return null;
   const [entrenamiento, usuarios, descansos, ultimasVeces] = await Promise.all([
@@ -71,6 +78,7 @@ export default function Entrenamiento() {
   const styles = useStyles();
   const insets = useSafeAreaInsets();
   const { datos, error, reintentar } = useCarga(leerEntrenamiento);
+  useEffect(() => escucharCanceladas(reintentar), [reintentar]);
   const [fallo, setFallo] = useState<string>();
   const [pendientes, setPendientes] = useState<Record<string, Pendiente>>({});
   // Al día aunque no se haya vuelto a pintar: lo consulta el guardado del entrenamiento.
