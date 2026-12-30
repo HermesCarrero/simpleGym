@@ -1,12 +1,20 @@
+import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { fuentes, medidas, tamanos } from '../theme';
 import { Icono, type NombreIcono } from './Icono';
 import { crearEstilos, useColores } from './estilos';
 
-type Props = { icono?: NombreIcono; titulo: string; nota?: string; onPress: () => void };
+type Props = {
+  icono?: NombreIcono;
+  titulo: string;
+  nota?: string;
+  onPress: () => void;
+  /** Entre los textos y la flecha. */
+  children?: ReactNode;
+};
 
-export function Fila({ icono, titulo, nota, onPress }: Props) {
+export function Fila({ icono, titulo, nota, onPress, children }: Props) {
   const styles = useStyles();
   const colores = useColores();
   return (
@@ -20,6 +28,7 @@ export function Fila({ icono, titulo, nota, onPress }: Props) {
         <Text style={styles.titulo}>{titulo}</Text>
         {nota && <Text style={styles.nota}>{nota}</Text>}
       </View>
+      {children}
       <Icono nombre="siguiente" color={colores.textoSuave} />
     </Pressable>
   );

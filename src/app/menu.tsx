@@ -173,6 +173,12 @@ export default function Menu() {
             onPress={() => ejecutar(() => router.navigate('/ejercicios'))}
           />
           <Fila
+            icono="grafica"
+            titulo="Estadísticas"
+            nota="Tu progreso en cada ejercicio"
+            onPress={() => ejecutar(() => router.navigate('/estadisticas'))}
+          />
+          <Fila
             icono="ajustes"
             titulo="Opciones"
             nota="Descanso, aspecto, exportar e importar"

@@ -9,8 +9,7 @@ import { Cabecera } from '../../components/Cabecera';
 import { DialogoConfirmacion } from '../../components/DialogoConfirmacion';
 import { EstadoCarga } from '../../components/EstadoCarga';
 import { crearEstilos } from '../../components/estilos';
-import { fecha } from '../../components/fecha';
-import { textoSeries } from '../../components/numeros';
+import { Progreso } from '../../components/Progreso';
 import { useCarga } from '../../components/useCarga';
 import {
   borrarEjercicio,
@@ -121,12 +120,7 @@ export default function FichaEjercicio() {
                   Aquí verás sus marcas cuando guardes un entrenamiento.
                 </Text>
               ) : (
-                marcas.map((marca) => (
-                  <View key={marca.id}>
-                    <Text style={styles.rotulo}>{fecha(marca.inicio)}</Text>
-                    <Text style={styles.texto}>{textoSeries(marca.series)}</Text>
-                  </View>
-                ))
+                <Progreso marcas={marcas} color={coloresUsuario[usuario.color]} />
               )
             ) : (
               <>
