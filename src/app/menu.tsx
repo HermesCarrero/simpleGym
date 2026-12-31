@@ -1,26 +1,31 @@
-import { Redirect, router } from 'expo-router';
+import { Redirect, router, useFocusEffect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Actualizacion } from '../components/Actualizacion';
 import { Avatar } from '../components/Avatar';
 import { Boton } from '../components/Boton';
 import { DialogoConfirmacion } from '../components/DialogoConfirmacion';
 import { Disco } from '../components/Disco';
 import { EstadoCarga } from '../components/EstadoCarga';
 import { crearEstilos } from '../components/estilos';
-import { fecha } from '../components/fecha';
+import { fecha, hoyLocal } from '../components/fecha';
 import { Fila } from '../components/Fila';
 import { tamanoNombre } from '../components/tamanoNombre';
 import { useCarga } from '../components/useCarga';
 import {
   crearEntrenamiento,
   descartarEntrenamiento,
+  guardarUltimaComprobacion,
+  listarUsuariosEnCurso,
   obtenerEntrenamientoEnCurso,
+  obtenerUltimaComprobacion,
   obtenerUltimoGuardado,
   obtenerUltimoUsuario,
 } from '../db';
+import { buscarVersion, versionInstalada, type Version } from '../lib/actualizar';
 import { sincronizarAviso } from '../lib/descanso';
 import { coloresUsuario, fijos, fuentes, medidas, tamanos } from '../theme';
 
@@ -34,6 +39,32 @@ async function leerMenu() {
   return { usuario, enCurso, ultimoGuardado };
 }
 
+// Valen para todo el arranque: una búsqueda a la vez y, si falla, no se repite.
+let buscando = false;
+let busquedaFallida = false;
+
+const hayEnCurso = async () => (await listarUsuariosEnCurso()).length > 0;
+
+/** La versión nueva que toca avisar, si la hay. Como mucho una vez al día. */
+async function buscarAviso(enfocado: () => boolean): Promise<Version | null> {
+  if (!versionInstalada || buscando || busquedaFallida) return null;
+  buscando = true;
+  try {
+    const hoy = hoyLocal();
+    if ((await obtenerUltimaComprobacion()) === hoy || (await hayEnCurso())) return null;
+    const nueva = await buscarVersion();
+    // Si mientras tanto ha cambiado algo, se deja para otra vez.
+    if (nueva && ((await hayEnCurso()) || !enfocado())) return null;
+    await guardarUltimaComprobacion(hoy);
+    return nueva;
+  } catch {
+    busquedaFallida = true;
+    return null;
+  } finally {
+    buscando = false;
+  }
+}
+
 const JUNTO_AVATAR = 8 + medidas.avatarMenu;
 
 export default function Menu() {
@@ -45,6 +76,22 @@ export default function Menu() {
   const [confirmando, setConfirmando] = useState(false);
   // El menú sigue montado debajo de las otras pantallas: se libera siempre.
   const ocupado = useRef(false);
+  const [nueva, setNueva] = useState<Version>();
+  const enfocado = useRef(false);
+
+  useFocusEffect(
+    useCallback(() => {
+      enfocado.current = true;
+      buscarAviso(() => enfocado.current).then((version) => {
+        if (version && enfocado.current) setNueva(version);
+      });
+      return () => {
+        enfocado.current = false;
+        // La ventana no puede quedar sobre otra pantalla.
+        setNueva(undefined);
+      };
+    }, [])
+  );
 
   if (datos === null) return <Redirect href="/usuarios" />;
   if (datos === undefined || error) {
@@ -200,6 +247,7 @@ export default function Menu() {
       >
         <Text style={styles.texto}>Se borrará lo que hayas apuntado. No se puede deshacer.</Text>
       </DialogoConfirmacion>
+      {nueva && <Actualizacion version={nueva} onCerrar={() => setNueva(undefined)} />}
     </View>
   );
 }
