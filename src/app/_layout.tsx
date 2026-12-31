@@ -15,6 +15,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AvisoAlarma } from '../components/AvisoAlarma';
 import { useColores, useModo } from '../components/estilos';
 import { obtenerTema } from '../db';
+import { borrarDescarga } from '../lib/actualizar';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -31,6 +32,9 @@ export default function Layout() {
   const lista = (cargadas || error !== null) && temaListo;
   const base = useModo() === 'dark' ? DarkTheme : DefaultTheme;
   const { fondo } = useColores();
+
+  // El APK de una actualización anterior que haya quedado.
+  useEffect(() => borrarDescarga(), []);
 
   // Antes de quitar la pantalla de arranque, para que no se vea el aspecto contrario.
   useEffect(() => {

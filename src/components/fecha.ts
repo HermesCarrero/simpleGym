@@ -20,6 +20,12 @@ export function nombreMes(fecha: Date) {
   return mesesEnteros[fecha.getMonth()];
 }
 
+/** Día local 'AAAA-MM-DD'. */
+export function hoyLocal() {
+  const d = new Date();
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+
 // `inicio` es hora local 'YYYY-MM-DDTHH:mm:ss'.
 export function partesFecha(inicio: string) {
   const [anio, mes, dia] = inicio.slice(0, 10).split('-').map(Number);
