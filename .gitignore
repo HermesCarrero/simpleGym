@@ -45,3 +45,4 @@ docs
 
 # local modules
 /modules/*/android/build/
+/modules/*/android/.gradle/

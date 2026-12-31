@@ -76,7 +76,7 @@ Tampoco hay que registrarse: la abres, pones tu nombre y empiezas.
 
 ## Tus datos son tuyos
 
-Todo se guarda en tu móvil y funciona sin conexión. No hay cuentas ni servidores.
+Todo se guarda en tu móvil y funciona sin conexión. No hay cuentas ni servidores. La app solo se conecta a GitHub para buscar versiones nuevas, y no envía tus datos.
 
 > [!IMPORTANT]
 > Si desinstalas la app o pierdes el móvil, solo podrás recuperar lo que hayas exportado antes. Haz una copia de vez en cuando desde **Opciones → Exportar datos**.
@@ -89,6 +89,12 @@ Necesitas un móvil con Android 7 o posterior y procesador de 64 bits (arm64), c
 2. Abre el archivo `simpleGym.apk`.
 3. Android te pedirá permiso para instalar apps desde el navegador, porque esta no viene de Google Play. Acéptalo y pulsa **Instalar**.
 4. Permite las notificaciones: hacen falta para la alarma del descanso.
+
+### Actualizarla
+
+Desde la versión 1.2.0, la app te avisa cuando hay una versión nueva. Pulsa **Actualizar** y se instala encima, sin perder tus datos. La primera vez, Android te pedirá que permitas a simpleGym instalar aplicaciones. También puedes comprobarlo en **Opciones → Buscar actualizaciones**.
+
+Si tienes una versión anterior, descarga el archivo otra vez e instálalo encima, sin desinstalar la app.
 
 ### ¿Android te pide analizar la aplicación?
 

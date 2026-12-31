@@ -9,8 +9,10 @@ import { crearEstilos } from './estilos';
 type Props = {
   visible: boolean;
   titulo: string;
-  textoConfirmar: string;
-  textoCancelar?: string;
+  /** Sin texto no hay botón. */
+  textoConfirmar?: string;
+  /** null: sin botón. */
+  textoCancelar?: string | null;
   onConfirmar: () => void;
   onCancelar: () => void;
   children?: ReactNode;
@@ -52,8 +54,8 @@ export function DialogoConfirmacion({
               {children}
             </ScrollView>
           )}
-          <Boton texto={textoConfirmar} onPress={onConfirmar} />
-          <Boton texto={textoCancelar} variante="texto" onPress={onCancelar} />
+          {textoConfirmar && <Boton texto={textoConfirmar} onPress={onConfirmar} />}
+          {textoCancelar && <Boton texto={textoCancelar} variante="texto" onPress={onCancelar} />}
         </View>
       </KeyboardAvoidingView>
     </Modal>

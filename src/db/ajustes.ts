@@ -21,3 +21,23 @@ export function guardarTema(tema: Tema): Promise<void> {
     );
   });
 }
+
+// Última vez que se buscó sola una versión nueva: fecha local AAAA-MM-DD.
+export function obtenerUltimaComprobacion(): Promise<string | null> {
+  return enCola(async (db) => {
+    const fila = await db.getFirstAsync<{ valor: string }>(
+      `SELECT valor FROM ajuste WHERE clave = 'comprobacion'`
+    );
+    return fila?.valor ?? null;
+  });
+}
+
+export function guardarUltimaComprobacion(dia: string): Promise<void> {
+  return enCola(async (db) => {
+    await db.runAsync(
+      `INSERT INTO ajuste (clave, valor) VALUES ('comprobacion', ?)
+       ON CONFLICT (clave) DO UPDATE SET valor = excluded.valor`,
+      dia
+    );
+  });
+}

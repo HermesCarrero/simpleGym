@@ -1,8 +1,9 @@
 import { Redirect, router } from 'expo-router';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Actualizacion } from '../components/Actualizacion';
 import { Aspecto } from '../components/Aspecto';
 import { Boton } from '../components/Boton';
 import { Cabecera } from '../components/Cabecera';
@@ -10,8 +11,15 @@ import { DuracionDescanso, type DuracionDescansoRef } from '../components/Duraci
 import { EstadoCarga } from '../components/EstadoCarga';
 import { ImportarDatos } from '../components/ImportarDatos';
 import { crearEstilos } from '../components/estilos';
+import { hoyLocal } from '../components/fecha';
 import { useCarga } from '../components/useCarga';
-import { obtenerDuracionDescanso, obtenerTema, obtenerUltimoUsuario } from '../db';
+import {
+  guardarUltimaComprobacion,
+  obtenerDuracionDescanso,
+  obtenerTema,
+  obtenerUltimoUsuario,
+} from '../db';
+import { buscarVersion, versionInstalada, type Version } from '../lib/actualizar';
 import { compartirDatos, guardarEnMovil } from '../lib/exportar';
 import { coloresUsuario, fuentes, medidas, tamanos } from '../theme';
 
@@ -36,6 +44,16 @@ export default function Opciones() {
   const [guardado, setGuardado] = useState(false);
   const duracion = useRef<DuracionDescansoRef>(null);
   const ocupado = useRef(false);
+  const [busqueda, setBusqueda] = useState<'buscando' | 'alDia' | 'fallo'>();
+  const [nueva, setNueva] = useState<Version>();
+  const abierta = useRef(true);
+
+  useEffect(() => {
+    abierta.current = true;
+    return () => {
+      abierta.current = false;
+    };
+  }, []);
 
   if (datos === null) return <Redirect href="/usuarios" />;
   if (datos === undefined || error) {
@@ -55,6 +73,20 @@ export default function Opciones() {
       setFallo(mensaje);
     } finally {
       ocupado.current = false;
+    }
+  };
+
+  const buscar = async () => {
+    setBusqueda('buscando');
+    try {
+      const version = await buscarVersion();
+      // Si se ha salido, no se ha visto el resultado: que lo avise el menú.
+      if (!abierta.current) return;
+      guardarUltimaComprobacion(hoyLocal()).catch(() => {});
+      setNueva(version ?? undefined);
+      setBusqueda(version ? undefined : 'alDia');
+    } catch {
+      setBusqueda('fallo');
     }
   };
 
@@ -140,7 +172,41 @@ export default function Opciones() {
             }}
           />
         </View>
+        {versionInstalada && (
+          <>
+            <View style={styles.separador} />
+            <View style={styles.seccion}>
+              <Text accessibilityRole="header" style={styles.titulo}>
+                Versión
+              </Text>
+              <Text style={styles.texto}>simpleGym {versionInstalada}</Text>
+              {busqueda === 'alDia' && (
+                <Text accessibilityRole="alert" style={styles.hecho}>
+                  Ya tienes la última versión.
+                </Text>
+              )}
+              {busqueda === 'fallo' && (
+                <Text accessibilityRole="alert" style={styles.error}>
+                  No se ha podido comprobar. Revisa la conexión e inténtalo de nuevo.
+                </Text>
+              )}
+              <Boton
+                texto={busqueda === 'buscando' ? 'Buscando…' : 'Buscar actualizaciones'}
+                variante="contorno"
+                desactivado={busqueda === 'buscando'}
+                onPress={buscar}
+              />
+            </View>
+          </>
+        )}
       </ScrollView>
+      {nueva && (
+        <Actualizacion
+          version={nueva}
+          antes={() => duracion.current?.guardarPendiente()}
+          onCerrar={() => setNueva(undefined)}
+        />
+      )}
     </View>
   );
 }
